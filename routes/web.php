@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\ReportController;
@@ -134,6 +135,28 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/profit-and-loss', [ReportController::class, 'profitAndLoss'])
         ->middleware('role:admin,finance')
         ->name('reports.profit-and-loss');
+
+    // خروجی گزارش‌ها (Excel/PDF): مجوزِ هر کدام همان مجوزِ صفحهٔ خودِ گزارش
+    // است. یک آدرسِ مستقیم نباید بتواند چیزی را بدهد که صفحه‌اش پنهان است.
+    Route::get('/reports/balances/export', [ExportController::class, 'balances'])
+        ->middleware('role:admin,finance,reception')
+        ->name('reports.balances.export');
+
+    Route::get('/reports/academic/export', [ExportController::class, 'academic'])
+        ->middleware('role:admin,deputy,teacher')
+        ->name('reports.academic.export');
+
+    Route::get('/reports/profit-and-loss/export', [ExportController::class, 'profitAndLoss'])
+        ->middleware('role:admin,finance')
+        ->name('reports.profit-and-loss.export');
+
+    Route::get('/reports/teacher-hours/export', [ExportController::class, 'teacherHours'])
+        ->middleware('role:admin,deputy')
+        ->name('reports.teacher-hours.export');
+
+    Route::get('/reports/discipline/export', [ExportController::class, 'discipline'])
+        ->middleware('role:admin,deputy')
+        ->name('reports.discipline.export');
 
     // حقوق و دستمزد اساتید: مانند فهرست اساتید، فقط مدیر و معاون.
     // امور مالی به حقوق دسترسی ندارد (همان قاعدهٔ صفحهٔ اساتید) و دبیر هم

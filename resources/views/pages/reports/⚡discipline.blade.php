@@ -87,10 +87,17 @@ class extends Component
 
         <livewire:jalali-date-picker wire:model.live="to" label="تا تاریخ (شمسی)" />
 
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
             @if ($from || $to)
                 <x-button label="حذف فیلتر" class="btn-ghost btn-sm" wire:click="clearFilters" />
             @endif
+
+            {{-- خروجی با همان بازهٔ صفحه؛ اینجا میلادی ISO است و کنترلر
+                 هر دو شکل را می‌خواند. --}}
+            <x-button label="خروجی Excel" class="btn-sm"
+                      :link="route('reports.discipline.export', array_filter(['from' => $from, 'to' => $to]) + ['format' => 'excel'])" />
+            <x-button label="خروجی PDF چاپ" class="btn-sm"
+                      :link="route('reports.discipline.export', array_filter(['from' => $from, 'to' => $to]) + ['format' => 'pdf'])" />
         </div>
     </div>
 

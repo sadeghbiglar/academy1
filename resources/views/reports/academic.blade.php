@@ -35,6 +35,18 @@
         </div>
     </form>
 
+    {{-- خروجی با همان بازهٔ صفحه؛ بازهٔ مقایسه در فایل نمی‌آید چون ستونِ
+         «رشد» در جدول نیست و فایلِ نیمه‌باید گمراه‌کننده است. --}}
+    @php($exportQuery = array_filter(['from' => $from, 'to' => $to]))
+    <div class="flex flex-wrap gap-2 mb-6">
+        <a class="btn btn-sm" href="{{ route('reports.academic.export', $exportQuery + ['format' => 'excel']) }}">
+            خروجی Excel
+        </a>
+        <a class="btn btn-sm" href="{{ route('reports.academic.export', $exportQuery + ['format' => 'pdf']) }}">
+            خروجی PDF چاپ
+        </a>
+    </div>
+
     {{-- جلسات برگزارشده: مخرج واقعی درصد حضور --}}
     <div class="stats stats-vertical sm:stats-horizontal shadow mb-6">
         <div class="stat">

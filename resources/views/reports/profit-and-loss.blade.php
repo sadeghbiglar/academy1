@@ -23,6 +23,17 @@
         @endif
     </form>
 
+    {{-- خروجی با همان بازهٔ صفحه: ماه‌های همین بازه، نه کل سال --}}
+    @php($exportQuery = array_filter(['from' => $from, 'to' => $to]))
+    <div class="flex flex-wrap gap-2 mb-6">
+        <a class="btn btn-sm" href="{{ route('reports.profit-and-loss.export', $exportQuery + ['format' => 'excel']) }}">
+            خروجی Excel
+        </a>
+        <a class="btn btn-sm" href="{{ route('reports.profit-and-loss.export', $exportQuery + ['format' => 'pdf']) }}">
+            خروجی PDF چاپ
+        </a>
+    </div>
+
     <div class="stats stats-vertical sm:stats-horizontal shadow mb-6">
         <div class="stat">
             <div class="stat-title">درآمد (وصولی)</div>

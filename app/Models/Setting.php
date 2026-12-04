@@ -18,6 +18,8 @@ class Setting extends Model
 
     public const ACADEMY_ADDRESS = 'academy.address';
 
+    public const ACADEMY_LOGO = 'academy.logo';
+
     public const ATTENDANCE_WARNING = 'attendance.warning_below';
 
     protected $fillable = ['key', 'value', 'group'];
@@ -46,6 +48,17 @@ class Setting extends Model
     public static function academyAddress(): ?string
     {
         return static::get(self::ACADEMY_ADDRESS);
+    }
+
+    /**
+     * مسیر فایل لوگو نسبت به public/ — مثلاً «logo.png».
+     *
+     * نبودش null است نه خطا: سربرگ چاپ باید بدون لوگو هم سندِ قابل استفاده
+     * بدهد، چون تنظیم لوگو ممکن است هنوز انجام نشده باشد.
+     */
+    public static function academyLogo(): ?string
+    {
+        return static::get(self::ACADEMY_LOGO);
     }
 
     /**

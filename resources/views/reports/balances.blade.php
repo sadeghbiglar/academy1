@@ -32,6 +32,22 @@
         @endif
     </form>
 
+    {{-- خروجی با همان بازه و فیلترِ روی صفحه ساخته می‌شود؛ فیلترِ جا‌افتاده
+         یعنی فایلی که به صفحه نمی‌خورد. --}}
+    @php($exportQuery = array_filter([
+        'from' => $from,
+        'to' => $to,
+        'only_debtors' => $onlyDebtors ? '1' : null,
+    ]))
+    <div class="flex flex-wrap gap-2 mb-6">
+        <a class="btn btn-sm" href="{{ route('reports.balances.export', $exportQuery + ['format' => 'excel']) }}">
+            خروجی Excel
+        </a>
+        <a class="btn btn-sm" href="{{ route('reports.balances.export', $exportQuery + ['format' => 'pdf']) }}">
+            خروجی PDF چاپ
+        </a>
+    </div>
+
     <div class="stats stats-vertical sm:stats-horizontal shadow mb-6">
         <div class="stat">
             <div class="stat-title">جمع فاکتورها</div>

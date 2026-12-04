@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-25",
+  "updated": "2026-12-04",
   "rules": {
     "branch": "academy",
     "release_branch": "main",
@@ -14,6 +14,7 @@
     "one_issue_per_commit": true
   },
   "done": [
+    60,
     51,
     37,
     40,
@@ -53,11 +54,6 @@
   ],
   "in_progress": null,
   "next": [
-    {
-      "issue": 60,
-      "title": "خروجی Excel و PDF چاپ",
-      "why": "سرویس مشترک ExportService برای همهٔ گزارش‌ها + سربرگ چاپ PDF با لوگو و شمارهٔ سند."
-    },
     {
       "issue": 59,
       "title": "داشبورد مدیریتی",

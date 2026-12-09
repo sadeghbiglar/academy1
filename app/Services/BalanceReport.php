@@ -120,6 +120,37 @@ class BalanceReport
             ->values();
     }
 
+    /**
+     * شمار دانش‌آموزانی که ماندهٔ باز دارند — همان قاعدهٔ rowFor.
+     *
+     * rowFor روی N دانش‌آموز ۲N کوئری می‌زند و داشبورد هر بار باز می‌شود؛
+     * برای یک عدد، دو کوئری گروه‌بندی‌شده کافی است. قاعده یکی است: فاکتورِ
+     * لغوشده حساب نمی‌شود و مانده در سطحِ دانش‌آموز می‌ماند — پرداختِ
+     * بیش از حدِ یک فاکتور، بدهیِ فاکتورِ دیگر را هم نمی‌پوشاند.
+     */
+    public function debtorCount(): int
+    {
+        $totals = Invoice::query()
+            ->whereNotIn('status', [InvoiceStatus::Cancelled->value])
+            ->selectRaw('student_id, SUM(payable) as total')
+            ->groupBy('student_id')
+            ->pluck('total', 'student_id');
+
+        if ($totals->isEmpty()) {
+            return 0;
+        }
+
+        $paid = Payment::query()
+            ->selectRaw('student_id, SUM(amount) as total')
+            ->groupBy('student_id')
+            ->pluck('total', 'student_id');
+
+        return (int) $totals
+            ->map(fn ($total, $studentId) => (int) $total - (int) ($paid[(int) $studentId] ?? 0))
+            ->filter(fn (int $outstanding) => $outstanding > 0)
+            ->count();
+    }
+
     /** جمع ستون‌های یک بازه؛ جمع بدهی بزرگ‌تر، جمع کل دوم. */
     public function totals(Collection $rows): array
     {

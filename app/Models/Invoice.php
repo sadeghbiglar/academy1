@@ -94,20 +94,28 @@ class Invoice extends Model
     /**
      * اقساط معوق: سررسید گذشته و تا این لحظه پوشش داده نشده.
      *
+     * @param  string|null  $through  سررسیدِ «تا این تاریخ»، شامل خودِ آن تاریخ.
+     *                                null یعنی رفتار پیشین: سررسیدهای قبل از امروز.
+     *                                داشبورد امروز را هم می‌خواهد، چون «سررسیدشده»
+     *                                یعنی موعدش رسیده، نه اینکه یک روز گذشته باشد.
+     *
      * پرداخت‌ها به ترتیب سررسید تخصیص می‌یابند، نه به ترتیب ثبت: خانواده معمولاً
      * پول را می‌دهد و می‌گوید «برای قسط بعدی»، و اگر پول بی‌ترتیب تخصیص یابد،
      * قسط اول معوق می‌ماند در حالی که قسط دوم پوشش‌داده‌شده نشان داده می‌شود.
      *
      * اعتبارِ بیش از حد فاکتور هم اقساط بعدی را می‌پوشاند؛ خانواده‌ای که کل
      * سال را یک‌جا داده، بدهکارِ معوق نیست.
-     *
      * @return Collection<int, Installment>
      */
-    public function overdueInstallments()
+    public function overdueInstallments(?string $through = null)
     {
         $installments = $this->installments()
             ->orderBy('sequence')
-            ->whereDate('due_at', '<', today())
+            ->when(
+                $through === null,
+                fn ($query) => $query->whereDate('due_at', '<', today()),
+                fn ($query) => $query->whereDate('due_at', '<=', $through),
+            )
             ->get();
 
         $budget = $this->paidAmount();

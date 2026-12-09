@@ -32,7 +32,9 @@ class CalendarBuilder
     {
         $sessions = ClassSession::query()
             ->with(['course.teacher'])
-            ->when($teacherId, fn ($query) => $query->whereHas(
+            // !== null نه truthy: دبیرِ بدون پروندهٔ استاد صفر می‌فرستد و
+            // when(0) یعنی «بدون فیلتر» — یعنی دیدنِ همهٔ کلاس‌های آموزشگاه
+            ->when($teacherId !== null, fn ($query) => $query->whereHas(
                 'course',
                 fn ($course) => $course->where('teacher_id', $teacherId)
             ))

@@ -34,8 +34,46 @@ class AcademicReport
      */
     public function attendanceFor(Student $student, ?string $from = null, ?string $to = null): array
     {
-        $rows = $this->attendanceRows($student, $from, $to);
+        return $this->attendanceSummary($this->attendanceRows($student, $from, $to));
+    }
 
+    /**
+     * نرخ حضور همهٔ دانش‌آموزان در یک بازه — عددِ کلیِ داشبورد.
+     *
+     * همان قاعدهٔ attendanceFor: تأخیر یعنی در کلاس بوده، غیبت موجه از مخرج
+     * کم می‌شود، و بدون داده null برمی‌گردد نه صفر — «۰٪» اتهام است.
+     *
+     * بازه روی تاریخِ جلسه اعمال می‌شود، پس فقط جلسه‌های تاریخ‌دار داخل محاسبه
+     * می‌آیند: حضورِ جلسهٔ هفتگی تاریخ ثبت ندارد و نمی‌شود روزش را تشخیص داد.
+     *
+     * @return array{rate: float|null, present: int, absent: int, excused: int, total: int}
+     */
+    public function overallAttendanceRate(?string $from = null, ?string $to = null, ?int $teacherId = null): array
+    {
+        $rows = Attendance::query()
+            ->when($teacherId !== null, fn ($query) => $query->whereHas(
+                'classSession.course',
+                fn ($course) => $course->where('teacher_id', $teacherId),
+            ))
+            ->whereHas('classSession', fn ($query) => $query
+                ->when($from, fn ($session) => $session->whereDate('session_date', '>=', $from))
+                ->when($to, fn ($session) => $session->whereDate('session_date', '<=', $to)))
+            ->get();
+
+        return $this->attendanceSummary($rows);
+    }
+
+    /**
+     * شمارشِ یک مجموعهٔ رکورد حضور به درصد.
+     *
+     * عمومی است چون داشبورد روزهای هفته را جداگانه می‌شمارد و نمی‌خواهد همان
+     * قاعدهٔ تأخیر/موجه را دوباره بنویسد — دو پیاده‌سازی یعنی دو جواب.
+     *
+     * @param  Collection<int, Attendance>  $rows
+     * @return array{rate: float|null, present: int, absent: int, excused: int, total: int}
+     */
+    public function attendanceSummary(Collection $rows): array
+    {
         $counts = [
             AttendanceStatus::Present->value => 0,
             AttendanceStatus::Absent->value => 0,

@@ -8,6 +8,7 @@ use App\Enums\PaymentMethod;
 use App\Models\Course;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\Setting;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -58,6 +59,42 @@ class InvoiceTest extends TestCase
 
         $this->assertCount(3, array_unique($numbers));
         $this->assertSame(['IN-000001', 'IN-000002', 'IN-000003'], $numbers);
+    }
+
+    public function test_the_next_invoice_number_setting_continues_the_numbering(): void
+    {
+        // شماره‌گذاری باید از جایی که مدیر تعیین کرده ادامه یابد؛ مثلاً بعد از
+        // ورود اطلاعات قدیمی یا شروع سال مالی جدید.
+        Setting::put(Setting::INVOICE_NEXT_NUMBER, '500');
+
+        $first = Invoice::issue($this->student(), null, 100_000);
+        $second = Invoice::issue($this->student(), null, 100_000);
+
+        $this->assertSame('IN-000500', $first->number);
+        $this->assertSame('IN-000501', $second->number);
+    }
+
+    public function test_a_configured_next_number_never_collides_with_existing_invoices(): void
+    {
+        // شماره پایین‌تر از فاکتورهای موجود یعنی دو فاکتور با یک شماره؛
+        // تنظیم دستی نباید بتواند شمارهٔ صادرشده را دوباره بدهد.
+        Invoice::issue($this->student(), null, 100_000);
+        Invoice::issue($this->student(), null, 100_000);
+
+        Setting::put(Setting::INVOICE_NEXT_NUMBER, '2');
+
+        $invoice = Invoice::issue($this->student(), null, 100_000);
+
+        $this->assertSame('IN-000003', $invoice->number);
+    }
+
+    public function test_the_next_invoice_number_setting_is_advanced_after_issuing(): void
+    {
+        Setting::put(Setting::INVOICE_NEXT_NUMBER, '500');
+
+        Invoice::issue($this->student(), null, 100_000);
+
+        $this->assertSame(501, Setting::invoiceNextNumber());
     }
 
     public function test_an_invoice_can_exist_without_a_course(): void

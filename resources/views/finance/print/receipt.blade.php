@@ -39,9 +39,22 @@
     </div>
 
     <div class="center">
+        @if (\App\Models\Setting::academyLogo())
+            <img src="{{ asset(ltrim(\App\Models\Setting::academyLogo(), '/')) }}"
+                 alt="لوگوی آموزشگاه"
+                 style="height: 32px; margin: 0 auto 4px;" />
+        @endif
         <h1>{{ \App\Models\Setting::academyName() }}</h1>
         @if (\App\Models\Setting::academyPhone())
             <div class="muted">تلفن: {{ \App\Models\Setting::academyPhone() }}</div>
+        @endif
+        @if (\App\Models\Setting::academicYear() || \App\Models\Setting::term())
+            <div class="muted">
+                سال تحصیلی {{ \App\Models\Setting::academicYear() ?? '—' }}
+                @if (\App\Models\Setting::term())
+                    — ترم {{ \App\Models\Setting::term() }}
+                @endif
+            </div>
         @endif
         <div><strong>رسید پرداخت</strong></div>
         <div class="muted">شمارهٔ فاکتور: {{ $payment->invoice->number }}</div>
@@ -58,14 +71,14 @@
     <div class="row"><span>بابت:</span><span>{{ $payment->invoice->course?->title ?? 'شهریه' }}</span></div>
 
     <div class="amount center">
-        {{ to_persian_digits(number_format(abs($payment->amount))) }} تومان
+        {{ to_persian_digits(number_format(abs($payment->amount))) }} {{ \App\Models\Setting::currency() }}
     </div>
 
     <hr />
 
-    <div class="row"><span>مانده فاکتور:</span><span>{{ to_persian_digits(number_format($payment->invoice->remaining())) }} تومان</span></div>
+    <div class="row"><span>مانده فاکتور:</span><span>{{ to_persian_digits(number_format($payment->invoice->remaining())) }} {{ \App\Models\Setting::currency() }}</span></div>
     @if ($payment->invoice->credit() > 0)
-        <div class="row"><span>اعتبار بیش از حد:</span><span>{{ to_persian_digits(number_format($payment->invoice->credit())) }} تومان</span></div>
+        <div class="row"><span>اعتبار بیش از حد:</span><span>{{ to_persian_digits(number_format($payment->invoice->credit())) }} {{ \App\Models\Setting::currency() }}</span></div>
     @endif
 
     @if ($payment->notes)

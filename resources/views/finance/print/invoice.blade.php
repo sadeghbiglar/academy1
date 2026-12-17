@@ -47,6 +47,11 @@
 
     <div class="head">
         <div>
+            @if (\App\Models\Setting::academyLogo())
+                <img src="{{ asset(ltrim(\App\Models\Setting::academyLogo(), '/')) }}"
+                     alt="لوگوی آموزشگاه"
+                     style="height: 44px; margin-bottom: 6px;" />
+            @endif
             <h1>{{ \App\Models\Setting::academyName() }}</h1>
             <div class="muted">
                 @if (\App\Models\Setting::academyPhone())
@@ -56,12 +61,24 @@
                     — {{ \App\Models\Setting::academyAddress() }}
                 @endif
             </div>
+            @if (\App\Models\Setting::academicYear() || \App\Models\Setting::term())
+                <div class="muted">
+                    سال تحصیلی {{ \App\Models\Setting::academicYear() ?? '—' }}
+                    @if (\App\Models\Setting::term())
+                        — ترم {{ \App\Models\Setting::term() }}
+                    @endif
+                </div>
+            @endif
         </div>
         <div style="text-align: left;">
             <div class="num">فاکتور: {{ $invoice->number }}</div>
             <div class="muted">تاریخ صدور: {{ $invoice->issuedAtJalali() ?? '—' }}</div>
             <div class="muted">موعد پرداخت: {{ $invoice->dueAtJalali() ?? '—' }}</div>
             <div>وضعیت: {{ $invoice->statusLabel() }}</div>
+            <div class="muted">واحد پول: {{ \App\Models\Setting::currency() }}</div>
+            @if (\App\Models\Setting::taxPercent() > 0)
+                <div class="muted">مالیات/عوارض: {{ to_persian_digits(\App\Models\Setting::taxPercent()) }}٪</div>
+            @endif
         </div>
     </div>
 
@@ -101,11 +118,11 @@
 
     <div class="box">
         <table class="totals">
-            <tr><td>قابل پرداخت:</td><td>{{ to_persian_digits(number_format($invoice->payable)) }} تومان</td></tr>
-            <tr><td>پرداخت‌شده تا این لحظه:</td><td>{{ to_persian_digits(number_format($invoice->paidAmount())) }} تومان</td></tr>
-            <tr><td>مانده بدهی:</td><td>{{ to_persian_digits(number_format($invoice->remaining())) }} تومان</td></tr>
+            <tr><td>قابل پرداخت:</td><td>{{ to_persian_digits(number_format($invoice->payable)) }} {{ \App\Models\Setting::currency() }}</td></tr>
+            <tr><td>پرداخت‌شده تا این لحظه:</td><td>{{ to_persian_digits(number_format($invoice->paidAmount())) }} {{ \App\Models\Setting::currency() }}</td></tr>
+            <tr><td>مانده بدهی:</td><td>{{ to_persian_digits(number_format($invoice->remaining())) }} {{ \App\Models\Setting::currency() }}</td></tr>
             @if ($invoice->credit() > 0)
-                <tr><td>اعتبار بیش از حد پرداختی:</td><td>{{ to_persian_digits(number_format($invoice->credit())) }} تومان</td></tr>
+                <tr><td>اعتبار بیش از حد پرداختی:</td><td>{{ to_persian_digits(number_format($invoice->credit())) }} {{ \App\Models\Setting::currency() }}</td></tr>
             @endif
         </table>
     </div>
@@ -115,7 +132,7 @@
             <strong>برنامهٔ اقساط</strong>
             <table>
                 <thead>
-                    <tr><th>قسط</th><th>سررسید</th><th>مبلغ (تومان)</th></tr>
+                    <tr><th>قسط</th><th>سررسید</th><th>مبلغ ({{ \App\Models\Setting::currency() }})</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($invoice->installments()->orderBy('sequence')->get() as $installment)
@@ -135,7 +152,7 @@
             <strong>سوابق پرداخت</strong>
             <table>
                 <thead>
-                    <tr><th>تاریخ</th><th>روش</th><th>پیگیری</th><th>مبلغ (تومان)</th></tr>
+                    <tr><th>تاریخ</th><th>روش</th><th>پیگیری</th><th>مبلغ ({{ \App\Models\Setting::currency() }})</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($invoice->payments->sortBy('paid_at') as $payment)

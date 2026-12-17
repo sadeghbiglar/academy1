@@ -176,4 +176,11 @@ Route::middleware('auth')->group(function () {
     Route::livewire('/users', 'pages::users.index')
         ->middleware('role:admin')
         ->name('users.index');
+
+    // تنظیمات آموزشگاه و مالی: فقط مدیر. نشانی/لوگو، واحد پول، درصد
+    // مالیات، شمارهٔ فاکتور بعدی و سال/ترم جاری این‌جا ثبت می‌شوند و به
+    // سربرگ چاپ می‌روند؛ تغییرشان یعنی تغییر اسناد مالی، پس دسترسی ندارد.
+    Route::livewire('/settings', 'pages::settings.index')
+        ->middleware('role:admin')
+        ->name('settings.index');
 });

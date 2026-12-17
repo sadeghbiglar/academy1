@@ -22,6 +22,21 @@ class Setting extends Model
 
     public const ATTENDANCE_WARNING = 'attendance.warning_below';
 
+    // ── مالی ───────────────────────────────────────────────
+
+    public const CURRENCY = 'finance.currency';
+
+    public const TAX_PERCENT = 'finance.tax_percent';
+
+    /** شمارهٔ بعدیِ فاکتور؛ هنگام صدور رزرو و جلو برده می‌شود. */
+    public const INVOICE_NEXT_NUMBER = 'finance.invoice_next_number';
+
+    // ── سال و ترم جاری ────────────────────────────────────
+
+    public const ACADEMIC_YEAR = 'academic.year';
+
+    public const TERM = 'academic.term';
+
     protected $fillable = ['key', 'value', 'group'];
 
     public static function get(string $key, ?string $default = null): ?string
@@ -72,5 +87,65 @@ class Setting extends Model
         $value = static::get(self::ATTENDANCE_WARNING);
 
         return is_numeric($value) ? (float) $value : 80.0;
+    }
+
+    /**
+     * واحد پول برای مبالغ چاپی (فاکتور، رسید).
+     *
+     * پیش‌فرض «تومان»: آموزشگاهی که هنوز تنظیم نکرده باید سندِ درست بگیرد،
+     * نه برچسبِ خالی کنار مبلغ.
+     */
+    public static function currency(): string
+    {
+        return static::get(self::CURRENCY) ?: 'تومان';
+    }
+
+    /**
+     * درصد مالیات/عوارض فاکتور.
+     *
+     * مقدار خراب (غیرعددی یا بیرون از ۰ تا ۱۰۰) صفر برمی‌گرداند: تنظیمِ
+     * اشتباه نباید روی سند مالی درصدِ نامفهوم چاپ کند. محدوده در صفحهٔ
+     * تنظیمات هم اعتبارسنجی می‌شود؛ این‌جا فقط نگهبانِ لایهٔ نمایش است.
+     */
+    public static function taxPercent(): float
+    {
+        $value = static::get(self::TAX_PERCENT);
+
+        if (! is_numeric($value)) {
+            return 0.0;
+        }
+
+        $percent = (float) $value;
+
+        return $percent >= 0 && $percent <= 100 ? $percent : 0.0;
+    }
+
+    /**
+     * شمارهٔ فاکتور بعدی.
+     *
+     * null یعنی تنظیم نشده؛ آن‌وقت شماره‌گذاری مثل قبل از بیشترین شناسهٔ
+     * موجود ادامه می‌یابد (Invoice::nextNumber). مقدار صفر یا غیرعدد هم
+     * null می‌شود چون شمارهٔ فاکتور نمی‌تواند صفر باشد.
+     */
+    public static function invoiceNextNumber(): ?int
+    {
+        $value = static::get(self::INVOICE_NEXT_NUMBER);
+
+        return is_numeric($value) && (float) $value >= 1 ? (int) $value : null;
+    }
+
+    /**
+     * سال تحصیلی جاری، مثلاً «۱۴۰۴–۱۴۰۵» — رشتهٔ نمایشی است، نه بازهٔ
+     * تاریخی؛ بازهٔ واقعی سال/ترم در بخش زمان‌بندی ثبت می‌شود.
+     */
+    public static function academicYear(): ?string
+    {
+        return static::get(self::ACADEMIC_YEAR);
+    }
+
+    /** ترم جاری: اول، دوم یا تابستان. */
+    public static function term(): ?string
+    {
+        return static::get(self::TERM);
     }
 }

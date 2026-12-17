@@ -233,7 +233,17 @@ class Invoice extends Model
     /** IN-۱۲۳۴ — پیشوند نام آموزشگاه، بدون سال چون شماره باید یکتا بماند. */
     public static function nextNumber(): string
     {
-        $next = (int) (static::query()->max('id') ?? 0) + 1;
+        // شمارهٔ تنظیم‌شده در صفحهٔ تنظیمات زیر شماره‌های موجود جلو نمی‌رود:
+        // دو فاکتور با یک شماره یعنی «کدام فاکتور؟» موقع شکایت خانواده.
+        $next = max(
+            Setting::invoiceNextNumber() ?? 0,
+            (int) (static::query()->max('id') ?? 0) + 1,
+        );
+
+        // رزرو شماره پیش از ذخیرهٔ فاکتور: اگر ساخت شکست بخورد یک شماره
+        // می‌پرد، ولی هیچ‌وقت دو فاکتور یک شماره نمی‌گیرند. پریدنِ شماره
+        // قابل تحمل است، تکرارش نیست.
+        Setting::put(Setting::INVOICE_NEXT_NUMBER, (string) ($next + 1), 'finance');
 
         return 'IN-'.str_pad((string) $next, 6, '0', STR_PAD_LEFT);
     }
@@ -322,7 +332,7 @@ class Invoice extends Model
 
     public function amountLabel(): string
     {
-        return to_persian_digits(number_format($this->amount)).' تومان';
+        return to_persian_digits(number_format($this->amount)).' '.Setting::currency();
     }
 
     public function discountLabel(): ?string
@@ -333,12 +343,12 @@ class Invoice extends Model
 
         return $this->discount_type === DiscountType::Percent
             ? to_persian_digits(number_format($this->discount_value)).'٪'
-            : to_persian_digits(number_format($this->discount_value)).' تومان';
+            : to_persian_digits(number_format($this->discount_value)).' '.Setting::currency();
     }
 
     public function payableLabel(): string
     {
-        return to_persian_digits(number_format($this->remaining())).' تومان';
+        return to_persian_digits(number_format($this->remaining())).' '.Setting::currency();
     }
 
     public function dueAtJalali(): ?string

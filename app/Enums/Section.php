@@ -88,6 +88,7 @@ enum Section: string
             self::Payrolls => 'payrolls.index',
             self::Schedule => 'schedule.index',
             self::Profile => 'profile',
+            self::Settings => 'settings.index',
             default => null,
         };
     }

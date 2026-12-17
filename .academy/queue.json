@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-09",
+  "updated": "2026-12-17",
   "rules": {
     "branch": "academy",
     "release_branch": "main",
@@ -14,6 +14,7 @@
     "one_issue_per_commit": true
   },
   "done": [
+    63,
     59,
     60,
     51,
@@ -55,11 +56,6 @@
   ],
   "in_progress": null,
   "next": [
-    {
-      "issue": 63,
-      "title": "تنظیمات آموزشگاه و مالی",
-      "why": "نشانی/لوگو، واحد پول، درصد مالیات، شمارهٔ فاکتور بعدی، سال و ترم جاری — سربرگ چاپ."
-    },
     {
       "issue": 62,
       "title": "ثبت رویدادها (Audit Log)",

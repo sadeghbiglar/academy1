@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\InvoiceStatus;
 use App\Enums\PaymentMethod;
+use App\Models\ActivityLog;
 use App\Models\Invoice;
 use App\Models\Payment;
 use Illuminate\Http\RedirectResponse;
@@ -53,8 +54,26 @@ class FinanceController extends Controller
 
     public function show(Invoice $invoice): View
     {
+        // تاریخچهٔ خودِ فاکتور و پرداخت‌هایش با هم: این دو «مالی» را می‌سازند
+        // و جدا نشان دادنشان یعنی نیمی از ماجرا — پرسشِ «این پرداخت کِی و توسط
+        // چه کسی ثبت شد؟» روی صفحهٔ فاکتور بی‌جواب می‌ماند
+        $logs = ActivityLog::query()
+            ->where(function ($query) use ($invoice) {
+                $query->where(fn ($inner) => $inner
+                    ->where('subject_type', Invoice::class)
+                    ->where('subject_id', $invoice->id))
+                    ->orWhere(fn ($inner) => $inner
+                        ->where('subject_type', Payment::class)
+                        ->whereIn('subject_id', $invoice->payments()->pluck('id')));
+            })
+            ->with('user')
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get();
+
         return view('finance.show', [
             'invoice' => $invoice->load(['student', 'course', 'payments.user', 'installments']),
+            'logs' => $logs,
         ]);
     }
 

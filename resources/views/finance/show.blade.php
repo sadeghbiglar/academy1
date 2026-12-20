@@ -145,6 +145,9 @@
                     </table>
                 </div>
             @endif
+            {{-- تاریخچهٔ تغییرات: چه کسی، چه چیزی را، از چه مقداری به چه
+                 مقداری عوض کرده — و با چه IP (issue 62) --}}
+            @include('partials.activity-log', ['logs' => $logs])
         </div>
 
         <div class="space-y-4">

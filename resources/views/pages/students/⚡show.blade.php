@@ -4,8 +4,10 @@ use App\Enums\DisciplineType;
 use App\Enums\EnrollmentStatus;
 use App\Enums\PreviousStatus;
 use App\Enums\Section;
+use App\Models\ActivityLog;
 use App\Models\Attendance;
 use App\Models\Discipline;
+use App\Models\Grade;
 use App\Models\PreviousEnrollment;
 use App\Models\Student;
 use App\Services\AttendanceThreshold;
@@ -142,6 +144,29 @@ class extends Component {
             ->with('course')
             ->orderBy('type')
             ->orderBy('title')
+            ->get();
+    }
+
+    /**
+     * سابقهٔ تغییر نمره‌های این دانش‌آموز، جدیدترین اول (issue 62).
+     *
+     * فقط برای نقشی که اصلاً نمره را می‌بیند: امور مالی نمره را نمی‌بیند و
+     * سابقهٔ تغییرش را هم نباید ببیند، وگرنه پنهان‌کردنِ خودِ نمره بی‌معنا
+     * می‌شود.
+     */
+    #[Computed]
+    public function activityLogs()
+    {
+        if (! $this->seesAcademic) {
+            return collect();
+        }
+
+        return ActivityLog::query()
+            ->where('subject_type', Grade::class)
+            ->whereIn('subject_id', $this->student->grades()->pluck('id'))
+            ->with('user')
+            ->orderByDesc('id')
+            ->limit(30)
             ->get();
     }
 
@@ -444,6 +469,16 @@ class extends Component {
                 <p class="text-sm opacity-60">این دانش‌آموز در هیچ دوره‌ای ثبت‌نام نکرده است.</p>
             @endforelse
             </x-card>
+            @endif
+
+            {{-- تاریخچهٔ تغییر نمره: چه کسی نمره را از چه عددی به چه عددی
+                 عوض کرده (issue 62). خالی بودن یعنی همان نقش‌هایی که نمره
+                 را می‌بینند و رویدادی هم ثبت نشده — برای بقیه نقش‌ها همیشه
+                 خالی است، پس لازم نیست شرطِ جدا داشته باشد. --}}
+            @if ($this->activityLogs()->isNotEmpty())
+                <div class="mt-4">
+                    @include('partials.activity-log', ['logs' => $this->activityLogs()])
+                </div>
             @endif
 
             @if ($this->seesMoney())

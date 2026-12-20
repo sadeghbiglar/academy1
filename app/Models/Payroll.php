@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PayrollStatus;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,7 @@ use Illuminate\Validation\ValidationException;
 class Payroll extends Model
 {
     use HasFactory;
+    use LogsActivity;
 
     protected $fillable = [
         'teacher_id',

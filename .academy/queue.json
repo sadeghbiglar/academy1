@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-20",
+  "updated": "2026-12-26",
   "rules": {
     "branch": "academy",
     "release_branch": "main",
@@ -14,6 +14,7 @@
     "one_issue_per_commit": true
   },
   "done": [
+    61,
     62,
     63,
     59,
@@ -57,11 +58,6 @@
   ],
   "in_progress": null,
   "next": [
-    {
-      "issue": 61,
-      "title": "پشتیبان‌گیری و بازیابی",
-      "why": "پشتیبان زمان‌بندی‌شده از پایگاه داده، نگهداری چند نسخه، مسیر قابل تنظیم."
-    },
     {
       "issue": 64,
       "title": "تست یکپارچه و بررسی نهایی قوانین",

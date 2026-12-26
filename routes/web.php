@@ -28,8 +28,14 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')->name('logout');
 
+// ── تغییر رمز موقت ───────────────────────────────────────────
+// بیرون از گیت must-change-password است؛ کاربری که با رمز موقت وارد شده
+// فقط به همین صفحه می‌تواند برسد تا رمز دائمی خود را بگذارد (شماره 77)
+Route::livewire('/password/change', 'pages::password.change')
+    ->middleware('auth')->name('password.change');
+
 // ── نیازمند ورود ─────────────────────────────────────────────
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'must-change-password'])->group(function () {
 
     Route::livewire('/dashboard', 'pages::dashboard.index')->name('dashboard');
 

@@ -58,6 +58,11 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        // کسی که با رمز موقت وارد شده پیش از هر کاری باید رمز خودش را بگذارد
+        if ($request->user()->must_change_password) {
+            return redirect()->route('password.change');
+        }
+
         return redirect()->intended(route('dashboard'));
     }
 

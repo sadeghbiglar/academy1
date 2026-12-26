@@ -46,6 +46,21 @@ if (! function_exists('jalali_date_time')) {
     {
         return jalali_date($date, $format);
     }
+
+    /**
+     * تاریخ شمسی با ارقام فارسی — برای هر جایی که کاربر می‌بیند (R9).
+     *
+     * jalali_date() عمداً لاتین می‌ماند: کدها و تست‌ها و مقایسه‌ها روی همان
+     * تکیه دارند. نمایش اما باید فارسی باشد و این تفاوت را همین تابع روشن
+     * می‌کند تا کسی دوباره to_persian_digits( jalali_date(...) ) را دستی
+     * ننویسد یا — مثل باگ شمارهٔ ۸۰ — جا بیندازد.
+     */
+    function jalali_date_fa(string|int|DateTimeInterface|null $date, string $format = 'Y/m/d'): string
+    {
+        $jalali = jalali_date($date, $format);
+
+        return $jalali === null ? '—' : to_persian_digits($jalali);
+    }
 }
 
 if (! function_exists('miladi_date')) {

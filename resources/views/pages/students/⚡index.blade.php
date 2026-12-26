@@ -758,7 +758,7 @@ class extends Component {
                     <div>
                         <span class="text-sm opacity-60">تاریخ تولد</span>
                         <p class="font-medium">
-                            {{ jalali_date($student->birth_date) ?? '—' }}
+                            {{ jalali_date_fa($student->birth_date) }}
                         </p>
                     </div>
 
@@ -879,14 +879,14 @@ class extends Component {
                     <div>
                         <span class="text-sm opacity-60">تاریخ ثبت</span>
                         <p class="font-medium">
-                            {{ jalali_date($student->created_at) ?? '—' }}
+                            {{ jalali_date_fa($student->created_at) }}
                         </p>
                     </div>
 
                     <div>
                         <span class="text-sm opacity-60">آخرین ویرایش</span>
                         <p class="font-medium">
-                            {{ jalali_date($student->updated_at) ?? '—' }}
+                            {{ jalali_date_fa($student->updated_at) }}
                         </p>
                     </div>
 
@@ -956,11 +956,11 @@ class extends Component {
                     @endscope
 
                     @scope('cell_birth_date', $student)
-                    {{ jalali_date($student->birth_date) ?? '—' }}
+                    {{ jalali_date_fa($student->birth_date) }}
                     @endscope
 
                     @scope('cell_created_at', $student)
-                    {{ jalali_date($student->created_at) ?? '—' }}
+                    {{ jalali_date_fa($student->created_at) }}
                     @endscope
                     @scope('actions', $student)
                     <div class="flex items-center gap-1">

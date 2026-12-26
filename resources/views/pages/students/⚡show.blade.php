@@ -366,7 +366,7 @@ class extends Component {
                     </div>
                     <div>
                         <div class="opacity-60">تاریخ تولد</div>
-                        <div class="font-medium">{{ jalali_date($student->birth_date) ?? '—' }}</div>
+                        <div class="font-medium">{{ jalali_date_fa($student->birth_date) }}</div>
                     </div>
                     <div>
                         <div class="opacity-60">جنسیت</div>
@@ -669,7 +669,7 @@ class extends Component {
                 @forelse ($student->documents as $document)
                     <div class="flex items-center justify-between py-2 border-b border-base-200 last:border-0 text-sm">
                         <span>{{ $document->typeLabel() }} — {{ $document->title }}</span>
-                        <span class="opacity-60">{{ jalali_date($document->document_date) ?? '—' }}</span>
+                        <span class="opacity-60">{{ jalali_date_fa($document->document_date) }}</span>
                     </div>
                 @empty
                     <p class="text-sm opacity-60">سندی بارگذاری نشده است.</p>

@@ -75,7 +75,7 @@
         <div style="text-align: left">
             <h1>کارنامهٔ نهایی دوره</h1>
             <div class="muted">شماره سند: {{ to_persian_digits($doc['number']) }}</div>
-            <div class="muted">تاریخ صدور: {{ jalali_date($doc['issued_at']) }}</div>
+            <div class="muted">تاریخ صدور: {{ jalali_date_fa($doc['issued_at']) }}</div>
         </div>
     </div>
 
@@ -94,7 +94,7 @@
         </tr>
         <tr>
             <th>تاریخ شروع</th>
-            <td>{{ jalali_date($doc['course']->starts_at) ?? '—' }}</td>
+            <td>{{ jalali_date_fa($doc['course']->starts_at) }}</td>
             <th>تعداد جلسات</th>
             <td>
                 {{ to_persian_digits($doc['course']->session_count) }} جلسهٔ
@@ -224,7 +224,7 @@
     </div>
 
     <div class="foot">
-        این کارنامه در {{ jalali_date($doc['issued_at']) }} صادر شده است.
+        این کارنامه در {{ jalali_date_fa($doc['issued_at']) }} صادر شده است.
         شمارهٔ سند {{ to_persian_digits($doc['number']) }} است و با هر بار چاپِ دوبارهٔ
         همین دوره در همان سال، همین شماره را دارد.
     </div>

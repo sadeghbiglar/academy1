@@ -398,8 +398,10 @@ class BalanceReportTest extends TestCase
 
         Payment::pay($this->invoice($student, 2_000_000), 100_000, paidAt: '2026-11-01');
 
+        // نمایش با ارقام فارسی است (R9)، نه «۱۴۰۵/۰۸/۱۰» لاتین (#80)
         $this->get(route('reports.balances'))
             ->assertOk()
-            ->assertSee('1405/08/10');
+            ->assertSee('۱۴۰۵/۰۸/۱۰')
+            ->assertDontSee('1405/08/10');
     }
 }

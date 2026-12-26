@@ -74,7 +74,7 @@
         <div style="text-align: left">
             <h1>کارنامهٔ رسمی</h1>
             <div class="muted">شماره سند: {{ to_persian_digits($doc['number']) }}</div>
-            <div class="muted">تاریخ صدور: {{ jalali_date($doc['issued_at']) }}</div>
+            <div class="muted">تاریخ صدور: {{ jalali_date_fa($doc['issued_at']) }}</div>
         </div>
     </div>
 
@@ -89,7 +89,7 @@
             <th>کد ملی</th>
             <td>{{ to_persian_digits($doc['student']->national_code ?? '—') }}</td>
             <th>تاریخ تولد</th>
-            <td>{{ jalali_date($doc['student']->birth_date) ?? '—' }}</td>
+            <td>{{ jalali_date_fa($doc['student']->birth_date) }}</td>
         </tr>
     </table>
 
@@ -205,7 +205,7 @@
     </div>
 
     <div class="foot">
-        این کارنامه در {{ jalali_date($doc['issued_at']) }} صادر شده است.
+        این کارنامه در {{ jalali_date_fa($doc['issued_at']) }} صادر شده است.
         شمارهٔ سند {{ to_persian_digits($doc['number']) }} است و با هر بار چاپِ دوبارهٔ همان
         دانش‌آموز در همان سال، همین شماره را دارد.
     </div>

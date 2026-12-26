@@ -81,7 +81,7 @@
         @if ($payroll->paid_at)
             <tr>
                 <th>تاریخ پرداخت</th>
-                <td colspan="3">{{ jalali_date($payroll->paid_at) }}</td>
+                <td colspan="3">{{ jalali_date_fa($payroll->paid_at) }}</td>
             </tr>
         @endif
     </table>
@@ -115,7 +115,7 @@
     </div>
 
     <div class="foot">
-        این فیش در {{ jalali_date($payroll->created_at) }} صادر شده است.
+        این فیش در {{ jalali_date_fa($payroll->created_at) }} صادر شده است.
         مبلغ خالص از کسرِ کسوراتِ بیمه و مالیات از مبلغ ناخالص به دست آمده است.
     </div>
 </body>

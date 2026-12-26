@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\WeekDay;
 use App\Models\ClassSession;
+use App\Models\Holiday;
 use App\Support\ClassOccurrence;
 use Illuminate\Support\Collection;
 
@@ -57,13 +58,15 @@ class CalendarBuilder
     /**
      * شبکهٔ ماه: ردیف‌ها هفته‌اند، هر هفته از شنبه تا جمعه، با خانهٔ پرکنندهٔ null.
      *
-     * @return list<list<array{date: string, day: int, jalali: string, is_today: bool, occurrences: Collection<int, ClassOccurrence>}|null>>
+     * @return list<list<array{date: string, day: int, jalali: string, is_today: bool, holiday: ?string, occurrences: Collection<int, ClassOccurrence>}|null>>
      */
     public function grid(int $jalaliYear, int $jalaliMonth, ?int $teacherId = null): array
     {
         [$from, $to] = $this->jalaliMonthRange($jalaliYear, $jalaliMonth);
 
         $occurrences = $this->forRange($from, $to, $teacherId)->groupBy('date');
+        // تعطیلات ماه را یک بار می‌گیریم؛ داخل حلقهٔ روزها query نزنیم (R6)
+        $holidays = Holiday::mapBetween($from, $to);
         $today = date('Y-m-d');
 
         $first = new \DateTimeImmutable($from);
@@ -82,6 +85,8 @@ class CalendarBuilder
                 'day' => $day,
                 'jalali' => jalali_date($date),
                 'is_today' => $date === $today,
+                // نامِ تعطیل رسمی این روز، یا null (issue #65)
+                'holiday' => $holidays[$date] ?? null,
                 'occurrences' => $occurrences->get($date, collect()),
             ];
         }

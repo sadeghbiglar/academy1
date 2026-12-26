@@ -218,4 +218,66 @@
             @endempty
         </div>
     </x-card>
+
+    {{-- تعطیلات رسمی (issue #65): تقویم کلاس‌ها از همین فهرست نشان می‌دهد --}}
+    <x-card title="تعطیلات رسمی" class="mt-6">
+        <div class="grid sm:grid-cols-2 gap-3 items-end">
+            <x-input
+                label="نام تعطیل"
+                wire:model="holidayName"
+                placeholder="مثلاً پیروزی انقلاب اسلامی" />
+
+            <div>
+                <span class="label-text mb-1 block">تاریخ (شمسی)</span>
+                <livewire:jalali-date-picker wire:model.live="holidayDate" label="" />
+            </div>
+        </div>
+
+        @error('holidayDate')
+            <p class="text-error text-xs mt-2">{{ $message }}</p>
+        @enderror
+
+        <x-button
+            label="افزودن تعطیل"
+            icon="o-plus"
+            type="button"
+            class="btn-primary btn-sm mt-3"
+            wire:click="saveHoliday"
+            wire:loading.attr="disabled"
+            wire:target="saveHoliday" />
+
+        <div class="mt-5">
+            @empty($holidays)
+                <p class="text-sm opacity-60">تعطیل رسمی ثبت نشده است.</p>
+            @else
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>نام</th>
+                            <th>تاریخ (شمسی)</th>
+                            <th class="text-left">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($holidays as $holiday)
+                            <tr wire:key="holiday-{{ $holiday->id }}">
+                                <td>{{ $holiday->name }}</td>
+                                <td>{{ $holiday->jalaliLabel() }}</td>
+                                <td class="text-left">
+                                    <x-button
+                                        label="حذف"
+                                        type="button"
+                                        class="btn-error btn-ghost btn-xs"
+                                        wire:confirm="تعطیل «{{ $holiday->name }}» حذف شود؟"
+                                        wire:click="deleteHoliday({{ $holiday->id }})"
+                                        wire:loading.attr="disabled"
+                                        wire:target="deleteHoliday" />
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endempty
+        </div>
+    </x-card>
 </div>

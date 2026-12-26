@@ -2,9 +2,11 @@
 
 use App\Enums\Section;
 use App\Models\AcademicTerm;
+use App\Models\Holiday;
 use App\Models\Setting;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
 use Livewire\WithFileUploads;
 use Mary\Traits\Toast;
@@ -65,6 +67,13 @@ class extends Component
     public string $termStart = '';
 
     public string $termEnd = '';
+
+    // ── تعطیلات رسمی (issue #65) ───────────────────────────
+
+    public string $holidayName = '';
+
+    /** میلادی ISO؛ نمایش و ورود شمسی است (R2). */
+    public string $holidayDate = '';
 
     public string $term = '';
 
@@ -211,6 +220,41 @@ class extends Component
         $this->success('ترم حذف شد.', position: 'toast-bottom');
     }
 
+    // ── تعطیلات رسمی (issue #65) ───────────────────────────
+
+    public function saveHoliday(): void
+    {
+        abort_unless(auth()->user()?->canSee(Section::Settings), 403);
+
+        $data = $this->validate([
+            'holidayName' => ['required', 'string', 'max:80'],
+            'holidayDate' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        try {
+            Holiday::create([
+                'name' => $data['holidayName'],
+                'observed_on' => $data['holidayDate'],
+            ]);
+        } catch (QueryException $e) {
+            // تاریخ تکراری به‌جای استثنای خام، پیام فارسی در همان فرم
+            $this->addError('holidayDate', 'تعطیلی روی این تاریخ قبلاً ثبت شده است.');
+
+            return;
+        }
+
+        $this->reset(['holidayName', 'holidayDate']);
+        $this->success('تعطیل ثبت شد.', position: 'toast-bottom');
+    }
+
+    public function deleteHoliday(int $id): void
+    {
+        abort_unless(auth()->user()?->canSee(Section::Settings), 403);
+
+        Holiday::find($id)?->delete();
+        $this->success('تعطیل حذف شد.', position: 'toast-bottom');
+    }
+
     /**
      * لوگو در public/logo ذخیره می‌شود، نه storage: سربرگ چاپ و خروجی PDF
      * هر دو با public_path() دنبالش می‌گردند (ExportService::logoUrl)، و
@@ -251,6 +295,7 @@ class extends Component
         return view('pages.settings.index', [
             // جدیدترین بازه بالا؛ جاری‌ها در هر حال دیده می‌شوند
             'terms' => AcademicTerm::query()->latestFirst()->get(),
+            'holidays' => Holiday::query()->orderBy('observed_on')->get(),
         ]);
     }
 }

@@ -215,18 +215,29 @@ class extends Component
                         <div @class([
                             'min-h-28 rounded-lg border p-1',
                             'border-primary bg-primary/5' => $cell['is_today'],
-                            'border-base-200' => ! $cell['is_today'],
+                            'border-error/40 bg-error/5' => $cell['holiday'] && ! $cell['is_today'],
+                            'border-base-200' => ! $cell['is_today'] && ! $cell['holiday'],
+                            'border-primary' => $cell['is_today'] && $cell['holiday'],
                         ])>
                             <div class="flex items-center justify-between mb-1">
                                 <span @class([
                                     'text-sm font-bold',
                                     'text-primary' => $cell['is_today'],
+                                    'text-error' => $cell['holiday'] && ! $cell['is_today'],
                                 ])>{{ to_persian_digits($cell['day']) }}</span>
 
-                                @if ($cell['is_today'])
+                                @if ($cell['holiday'])
+                                    <span class="badge badge-error badge-xs" title="{{ $cell['holiday'] }}">تعطیل</span>
+                                @elseif ($cell['is_today'])
                                     <span class="badge badge-primary badge-xs">امروز</span>
                                 @endif
                             </div>
+
+                            @if ($cell['holiday'] && $cell['occurrences']->isNotEmpty())
+                                {{-- کلاس روی تعطیل رسمی: جلسه پاک نمی‌شود، ولی تقویم
+                                     بی‌سروصدا آن را عادی نشان نمی‌دهد --}}
+                                <p class="text-[10px] text-error truncate mb-1">{{ $cell['holiday'] }}</p>
+                            @endif
 
                             @foreach ($cell['occurrences'] as $occurrence)
                                 @php

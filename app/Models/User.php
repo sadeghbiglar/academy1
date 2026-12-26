@@ -13,8 +13,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password', 'role', 'first_name', 'last_name', 'mobile', 'is_active', 'teacher_id'])]
+#[Fillable(['name', 'email', 'password', 'role', 'first_name', 'last_name', 'mobile', 'is_active', 'teacher_id', 'avatar_path'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -66,6 +67,20 @@ class User extends Authenticatable
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /** آدرس عمومی عکس پروفایل، یا وقتی عکس نباشد حرفِ نخست. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? asset($this->avatar_path) : null;
+    }
+
+    /** تصویر initial برای وقتی هنوز عکسی بارگذاری نشده. */
+    public function avatarInitial(): string
+    {
+        $name = trim($this->display_name);
+
+        return $name === '' ? '؟' : Str::substr($name, 0, 1);
     }
 
     public function scopeWithRole(Builder $query, Role ...$roles): Builder

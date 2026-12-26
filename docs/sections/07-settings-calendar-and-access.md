@@ -65,6 +65,9 @@ maryUI («Mary» و «Giovanna») را گرفت و فقط برای `admin` با�
   `/password/change` می‌تواند برسد. `AuthController::login` هم مستقیماً به
   همان صفحه هدایت می‌کند.
 - `password_changed_at` زمان تعیین رمز دائمی را نگه می‌دارد.
+- **عکس پروفایل (#76)**: ستون `avatar_path` و بارگذاری JPG/PNG/WebP تا ۲MB
+  در صفحهٔ `/profile`؛ فایل در `public/avatars` ذخیره و با جایگزینی/حذف،
+  عکس پیشین پاک می‌شود؛ بدون عکس، حرف نخست نام نمایش داده می‌شود.
 
 ## پشتیبان‌گیری
 مسیر و تعداد نسخه‌های نگه‌داشته‌شده در `Setting::BACKUP_PATH` و
@@ -76,4 +79,4 @@ maryUI («Mary» و «Giovanna») را گرفت و فقط برای `admin` با�
 `NavigationTest`, `ActivityLogTest`, `DatabaseBackupTest`, `DashboardPageTest`.
 
 ## باقی‌مانده
-- **#76 عکس پروفایل کاربر**.
+

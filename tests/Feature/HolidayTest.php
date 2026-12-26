@@ -122,6 +122,22 @@ class HolidayTest extends TestCase
         $this->assertCount(0, $others);
     }
 
+    public function test_a_holiday_on_the_last_day_of_the_month_is_not_lost(): void
+    {
+        // رگرسیون: مقایسهٔ رشته‌ایِ whereBetween در sqlite تعطیلِ آخرین روز
+        // ماه را حذف می‌کرد چون «YYYY-MM-DD 00:00:00» > «YYYY-MM-DD» است
+        $date = '2026-09-21';
+        [$jy, $jm] = array_map('intval', explode('/', jalali_date($date)));
+
+        $lastDate = miladi_date(sprintf('%04d/%02d/%02d', $jy, $jm, jalali_month_days($jy, $jm)));
+
+        Holiday::factory()->create(['name' => 'آخر ماه', 'observed_on' => $lastDate]);
+
+        $cells = collect(app(CalendarBuilder::class)->grid($jy, $jm))->flatten(1)->filter()->keyBy('date');
+
+        $this->assertSame('آخر ماه', $cells[$lastDate]['holiday'] ?? null);
+    }
+
     public function test_a_holiday_outside_the_month_does_not_leak_in(): void
     {
         $inMonth = '2026-09-21';

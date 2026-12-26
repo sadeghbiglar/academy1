@@ -39,7 +39,11 @@ class Holiday extends Model
     public static function mapBetween(string $from, string $to): array
     {
         return static::query()
-            ->whereBetween('observed_on', [$from, $to])
+            // whereDate نه whereBetween: ستون در sqlite «YYYY-MM-DD 00:00:00»
+            // ذخیره می‌شود و مقایسهٔ رشته‌ای، تعطیلِ آخرین روز ماه را که
+            // «YYYY-MM-DD 00:00:00» > «YYYY-MM-DD» است، از قلم می‌انداخت
+            ->whereDate('observed_on', '>=', $from)
+            ->whereDate('observed_on', '<=', $to)
             ->get()
             ->keyBy(fn (self $holiday) => $holiday->observed_on->toDateString())
             ->map(fn (self $holiday) => $holiday->name)
@@ -48,7 +52,9 @@ class Holiday extends Model
 
     public function scopeBetween(Builder $query, string $from, string $to): Builder
     {
-        return $query->whereBetween('observed_on', [$from, $to]);
+        return $query
+            ->whereDate('observed_on', '>=', $from)
+            ->whereDate('observed_on', '<=', $to);
     }
 
     /** تاریخ شمسی با ارقام فارسی، برای لیست تنظیمات. */

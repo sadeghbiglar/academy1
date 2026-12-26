@@ -2,8 +2,21 @@
 
 namespace Tests\Feature;
 
+use App\Models\AcademicTerm;
 use App\Models\ClassSession;
 use App\Models\Course;
+use App\Models\CourseEnrollment;
+use App\Models\Discipline;
+use App\Models\Discount;
+use App\Models\Document;
+use App\Models\Expense;
+use App\Models\Grade;
+use App\Models\Holiday;
+use App\Models\Invoice;
+use App\Models\Payment;
+use App\Models\Payroll;
+use App\Models\PreviousEnrollment;
+use App\Models\Setting;
 use App\Models\Subject;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\SubjectSeeder;
@@ -47,6 +60,44 @@ class SeedIdempotencyTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame($subjects, Subject::count(), 'a second seed duplicated the subjects');
+    }
+
+    /**
+     * دادهٔ عملیاتی و مالی هم باید seed شود و seed دوم تکرارش نکند (#78).
+     */
+    public function test_operations_and_finance_are_seeded_and_stay_idempotent(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $models = [
+            'course_enrollments' => CourseEnrollment::class,
+            'grades' => Grade::class,
+            'invoices' => Invoice::class,
+            'payments' => Payment::class,
+            'expenses' => Expense::class,
+            'discounts' => Discount::class,
+            'payrolls' => Payroll::class,
+            'holidays' => Holiday::class,
+            'academic_terms' => AcademicTerm::class,
+            'disciplines' => Discipline::class,
+            'documents' => Document::class,
+            'previous_enrollments' => PreviousEnrollment::class,
+        ];
+
+        $before = [];
+
+        foreach ($models as $name => $class) {
+            $before[$name] = $class::count();
+            $this->assertGreaterThan(0, $before[$name], "the seeder left {$name} empty");
+        }
+
+        $this->assertNotNull(Setting::get(Setting::ACADEMY_NAME), 'settings were not seeded');
+
+        $this->seed(DatabaseSeeder::class);
+
+        foreach ($models as $name => $class) {
+            $this->assertSame($before[$name], $class::count(), "a second seed duplicated {$name}");
+        }
     }
 
     /**

@@ -50,6 +50,9 @@ class DatabaseSeeder extends Seeder
         $this->call(TeacherSeeder::class);
         $this->call(SubjectSeeder::class);
         $this->call(StudentSeeder::class);
+        $this->call(SettingSeeder::class);
+        $this->call(AcademicCalendarSeeder::class);
+        $this->call(OperationsSeeder::class);
 
         // حساب دبیر باید به رکورد استاد وصل باشد، وگرنه «کلاس‌های من» برای او
         // همیشه خالی است و دبیر نمی‌تواند کارش را ببیند.

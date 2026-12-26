@@ -61,6 +61,57 @@ class ExportService
     }
 
     /**
+     * فایل CSV می‌سازد و مسیرش را برمی‌گرداند (شماره 74).
+     *
+     * برای کارِ داده‌ای است مثل Excel: سرستون فارسی، تاریخ شمسی، اعداد خام.
+     * BOM UTF-8 اول فایل نوشته می‌شود وگرنه Excel فارسی را «Ù…Ø§Ù†Ø¯Ù‡» نشان
+     * می‌دهد و کاربر فکر می‌کند فایل خراب است.
+     *
+     * @param  array<int, string>  $headers
+     * @param  iterable<int, array>  $rows
+     * @return string مسیر کامل فایل
+     */
+    public function csv(string $filename, array $headers, iterable $rows): string
+    {
+        $path = $this->path($filename, 'csv');
+        $temporary = $path.'.'.Str::random(6).'.tmp';
+
+        $handle = @fopen($temporary, 'wb');
+
+        if ($handle === false) {
+            throw new RuntimeException("فایل CSV ساخته نشد: {$path}");
+        }
+
+        try {
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            // escape خالی مطابق RFC 4180؛ مقدارِ پیش‌فرضِ بک‌اسلش در PHP 8.4
+            // هشدار deprecation می‌دهد و فایل استاندارد نمی‌سازد
+            fputcsv($handle, $this->headers($headers), ',', '"', '');
+
+            foreach ($this->values($headers, $rows) as $row) {
+                fputcsv(
+                    $handle,
+                    array_map(fn ($value) => $value === null ? '' : (string) $value, $row),
+                    ',',
+                    '"',
+                    '',
+                );
+            }
+        } finally {
+            fclose($handle);
+        }
+
+        if (! @rename($temporary, $path)) {
+            @unlink($temporary);
+
+            throw new RuntimeException("فایل CSV جای‌گذاری نشد: {$path}");
+        }
+
+        return $path;
+    }
+
+    /**
      * سند چاپی PDF می‌سازد: سربرگ آموزشگاه با لوگو و شمارهٔ سند، بعد جدول.
      *
      * @param  array<int, string>  $headers

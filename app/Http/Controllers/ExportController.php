@@ -183,6 +183,14 @@ class ExportController extends Controller
             return response()->download($path, $name.'.pdf', ['Content-Type' => 'application/pdf']);
         }
 
+        // CSV برای کسی است که می‌خواهد در ابزار دیگری (R، پایتون، اکسل)
+        // کار کند؛ سرستون‌ها و تاریخ‌ها همان قرارداد Excel را دارند
+        if ($request->query('format') === 'csv') {
+            $path = $this->exports->csv($name, $headers, $rows);
+
+            return response()->download($path, $name.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }
+
         $path = $this->exports->excel($name, $headers, $rows);
 
         return response()->download($path, $name.'.xlsx');

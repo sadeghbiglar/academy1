@@ -98,6 +98,8 @@ class extends Component
                       :link="route('reports.discipline.export', array_filter(['from' => $from, 'to' => $to]) + ['format' => 'excel'])" />
             <x-button label="خروجی PDF چاپ" class="btn-sm"
                       :link="route('reports.discipline.export', array_filter(['from' => $from, 'to' => $to]) + ['format' => 'pdf'])" />
+            <x-button label="خروجی CSV" class="btn-sm"
+                      :link="route('reports.discipline.export', array_filter(['from' => $from, 'to' => $to]) + ['format' => 'csv'])" />
         </div>
     </div>
 

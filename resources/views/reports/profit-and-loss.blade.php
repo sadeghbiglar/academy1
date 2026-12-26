@@ -32,6 +32,9 @@
         <a class="btn btn-sm" href="{{ route('reports.profit-and-loss.export', $exportQuery + ['format' => 'pdf']) }}">
             خروجی PDF چاپ
         </a>
+        <a class="btn btn-sm" href="{{ route('reports.profit-and-loss.export', $exportQuery + ['format' => 'csv']) }}">
+            خروجی CSV چاپ
+        </a>
     </div>
 
     <div class="stats stats-vertical sm:stats-horizontal shadow mb-6">

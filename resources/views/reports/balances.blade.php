@@ -46,6 +46,9 @@
         <a class="btn btn-sm" href="{{ route('reports.balances.export', $exportQuery + ['format' => 'pdf']) }}">
             خروجی PDF چاپ
         </a>
+        <a class="btn btn-sm" href="{{ route('reports.balances.export', $exportQuery + ['format' => 'csv']) }}">
+            خروجی CSV چاپ
+        </a>
     </div>
 
     <div class="stats stats-vertical sm:stats-horizontal shadow mb-6">
@@ -108,7 +111,7 @@
                             <td class="{{ $row['outstanding'] > 0 ? 'text-error font-medium' : '' }}">
                                 {{ to_persian_digits(number_format($row['outstanding'])) }}
                             </td>
-                            <td>{{ $row['last_paid_at'] ? jalali_date($row['last_paid_at']) : '—' }}</td>
+                            <td>{{ jalali_date_fa($row['last_paid_at']) }}</td>
                             <td>
                                 <span class="badge badge-sm {{ match ($row['status']) {
                                     'تسویه' => 'badge-success',

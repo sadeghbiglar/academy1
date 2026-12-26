@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Role;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\ExportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -89,6 +90,43 @@ class ReportExportTest extends TestCase
         $this->assertStringContainsString('کد ملی', $sheet);
         $this->assertStringContainsString('مانده', $sheet);
         $this->assertStringContainsString($student->first_name, $sheet);
+    }
+
+    public function test_balances_csv_download_has_bom_persian_headers_and_no_gregorian_dates(): void
+    {
+        Student::factory()->create(['first_name' => 'علی', 'last_name' => 'رضایی']);
+
+        $response = $this->actingAs($this->user(Role::Admin))
+            ->get(route('reports.balances.export', ['format' => 'csv']));
+
+        $response->assertOk();
+        $response->assertDownload('balances-'.jalali_date(now(), 'Ymd').'.csv');
+
+        $content = file_get_contents($response->baseResponse->getFile()->getPathname());
+
+        // BOM تا Excel فارسی را درست باز کند
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $content);
+
+        $this->assertStringContainsString('دانش‌آموز', $content);
+        $this->assertStringContainsString('مانده', $content);
+        $this->assertStringContainsString('علی', $content);
+
+        // R1: هیچ تاریخ میلادی در خروجی نیست
+        $this->assertDoesNotMatchRegularExpression('/\b20\d{2}-\d{2}-\d{2}\b/', $content);
+    }
+
+    public function test_the_csv_service_writes_jalali_dates_and_survives_commas(): void
+    {
+        $path = app(ExportService::class)->csv('probe', ['نام', 'تاریخ'], [
+            ['رضایی، علی', now()],
+        ]);
+
+        $content = file_get_contents($path);
+
+        $this->assertStringContainsString('رضایی، علی', $content);
+        $this->assertStringContainsString(jalali_date(now()), $content);
+
+        @unlink($path);
     }
 
     public function test_teacher_hours_excel_download_is_available_to_the_deputy(): void

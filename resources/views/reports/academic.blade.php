@@ -45,6 +45,9 @@
         <a class="btn btn-sm" href="{{ route('reports.academic.export', $exportQuery + ['format' => 'pdf']) }}">
             خروجی PDF چاپ
         </a>
+        <a class="btn btn-sm" href="{{ route('reports.academic.export', $exportQuery + ['format' => 'csv']) }}">
+            خروجی CSV چاپ
+        </a>
     </div>
 
     {{-- جلسات برگزارشده: مخرج واقعی درصد حضور --}}

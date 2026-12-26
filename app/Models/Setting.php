@@ -37,6 +37,15 @@ class Setting extends Model
 
     public const TERM = 'academic.term';
 
+    // ── پشتیبان‌گیری ──────────────────────────────────────
+
+    public const BACKUP_PATH = 'system.backup_path';
+
+    public const BACKUP_KEEP = 'system.backup_keep';
+
+    /** تعداد پیش‌فرض نسخه‌های نگهداری‌شده اگر مدیر تنظیم نکرده باشد. */
+    public const BACKUP_KEEP_DEFAULT = 14;
+
     protected $fillable = ['key', 'value', 'group'];
 
     public static function get(string $key, ?string $default = null): ?string
@@ -147,5 +156,26 @@ class Setting extends Model
     public static function term(): ?string
     {
         return static::get(self::TERM);
+    }
+
+    /**
+     * مسیر پوشهٔ پشتیبان.
+     *
+     * نبودنِ تنظیم نباید پشتیبان را از کار بیندازد؛ پیش‌فرض storage/app/backups
+     * همیشه قابل نوشتن است و در داکیومنت هم اعلام شده.
+     */
+    public static function backupPath(): string
+    {
+        $path = static::get(self::BACKUP_PATH);
+
+        return filled($path) ? $path : storage_path('app/backups');
+    }
+
+    /** تعداد نسخه‌های نگهداری‌شده؛ مقدار خراب یا کمتر از ۱ پیش‌فرض را می‌دهد. */
+    public static function backupKeep(): int
+    {
+        $value = static::get(self::BACKUP_KEEP);
+
+        return is_numeric($value) && (int) $value >= 1 ? (int) $value : self::BACKUP_KEEP_DEFAULT;
     }
 }

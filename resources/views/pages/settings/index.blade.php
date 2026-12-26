@@ -104,6 +104,28 @@
             </div>
         </x-card>
 
+        {{-- پشتیبان‌گیری: مسیر و تعداد نسخه روی فرمان روزانه اثر می‌گذارد --}}}
+        <x-card title="پشتیبان‌گیری پایگاه داده">
+            <div class="grid sm:grid-cols-3 gap-3">
+                <x-input
+                    class="sm:col-span-2"
+                    label="مسیر پوشهٔ پشتیبان"
+                    wire:model="backupPath"
+                    placeholder="/var/backups/academy" />
+                <x-input
+                    label="تعداد نسخه‌های نگهداری‌شده"
+                    wire:model="backupKeep"
+                    placeholder="۱۴" />
+            </div>
+
+            <p class="text-xs opacity-60 mt-3">
+                پشتیبان هر روز ساعت ۰۱:۳۰ گرفته می‌شود و نسخه‌های فراتر از
+                تعداد بالا خودکار حذف می‌شوند. بازیابی فقط از خط فرمان و با
+                دستور <code>php artisan academy:restore &lt;فایل&gt; --force</code>
+                انجام می‌شود.
+            </p>
+        </x-card>
+
         <x-button label="ذخیرهٔ تنظیمات" type="submit" class="btn-primary" icon="o-check" />
     </form>
 </div>

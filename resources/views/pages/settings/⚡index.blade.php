@@ -54,6 +54,12 @@ class extends Component
 
     public string $term = '';
 
+    /** مسیر پوشهٔ پشتیبان — مسیر مطلق سرور، فقط دست مدیر. */
+    public string $backupPath = '';
+
+    /** همیشه لاتین در property؛ کاربر فارسی تایپ می‌کند و normalize می‌شود. */
+    public string $backupKeep = '';
+
     public function mount(): void
     {
         $this->academyName = Setting::get(Setting::ACADEMY_NAME) ?? '';
@@ -67,6 +73,9 @@ class extends Component
 
         $this->academicYear = Setting::academicYear() ?? '';
         $this->term = Setting::term() ?? '';
+
+        $this->backupPath = Setting::backupPath();
+        $this->backupKeep = to_persian_digits((string) Setting::backupKeep());
     }
 
     public function save(): void
@@ -87,6 +96,8 @@ class extends Component
             'invoiceNext' => ['nullable', 'integer', 'min:1'],
             'academicYear' => ['required', 'string', 'max:30'],
             'term' => ['required', 'string', 'max:20'],
+            'backupPath' => ['required', 'string', 'max:255'],
+            'backupKeep' => ['required', 'integer', 'min:1', 'max:365'],
         ]);
 
         Setting::put(Setting::ACADEMY_NAME, $data['academyName'], 'general');
@@ -96,6 +107,8 @@ class extends Component
         Setting::put(Setting::TAX_PERCENT, (string) $data['taxPercent'], 'finance');
         Setting::put(Setting::ACADEMIC_YEAR, $data['academicYear'], 'academic');
         Setting::put(Setting::TERM, $data['term'], 'academic');
+        Setting::put(Setting::BACKUP_PATH, $data['backupPath'], 'system');
+        Setting::put(Setting::BACKUP_KEEP, (string) (int) $data['backupKeep'], 'system');
 
         // خالی یعنی مدیر به شمارهٔ فاکتور دست نزده؛ تنظیم قبلی پاک نمی‌شود
         if (filled($data['invoiceNext'])) {
@@ -119,6 +132,11 @@ class extends Component
         $this->invoiceNext = $next === null
             ? trim($this->invoiceNext)
             : (string) (int) round($next);
+
+        $keep = parse_number($this->backupKeep);
+        $this->backupKeep = $keep === null
+            ? trim($this->backupKeep)
+            : (string) (int) round($keep);
     }
 
     /**

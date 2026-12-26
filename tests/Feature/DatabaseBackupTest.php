@@ -152,6 +152,30 @@ class DatabaseBackupTest extends TestCase
         $this->assertSame('5', Setting::get(Setting::BACKUP_KEEP));
     }
 
+    public function test_the_settings_page_renders_the_backup_section(): void
+    {
+        // رندر واقعی صفحه (نه فقط کامپوننت): بخش باید دیده شود و مسیر
+        // پیش‌فرض در ورودی نشسته باشد تا مدیر با مسیر خالی ذخیره نکند.
+        $html = $this->actingAs(User::factory()->admin()->create())
+            ->get('/settings')
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('پشتیبان‌گیری پایگاه داده', $html);
+        $this->assertStringContainsString('academy:restore', $html);
+        $this->assertStringContainsString('تعداد نسخه‌های نگهداری‌شده', $html);
+    }
+
+    public function test_the_form_is_prefilled_with_the_saved_backup_settings(): void
+    {
+        // مسیر ذخیره‌شده باید در ورودی نشسته باشد، نه مقدار پیش‌فرض خام؛
+        // وگرنه مدیر با یک ذخیرهٔ ساده مسیر را به پیش‌فرض برمی‌گرداند.
+        Livewire::actingAs(User::factory()->admin()->create())
+            ->test('pages::settings.index')
+            ->assertSet('backupPath', $this->directory)
+            ->assertSet('backupKeep', to_persian_digits((string) Setting::BACKUP_KEEP_DEFAULT));
+    }
+
     public function test_a_keep_below_one_is_rejected(): void
     {
         Livewire::actingAs(User::factory()->admin()->create())

@@ -226,7 +226,7 @@ class ProfitAndLossTest extends TestCase
         $this->income(1_000_000, '2026-10-05');
         $this->income(2_000_000, '2026-11-05');
 
-        $months = $this->pnl()->monthly('2026-10-01', '2026-11-30');
+        $months = $this->pnl()->monthly('2026-10-01', '2026-11-21');
 
         $this->assertSame(['1405/07', '1405/08'], $months->pluck('month')->all());
         $this->assertSame(1_000_000, $months->first()['income']);
@@ -239,7 +239,7 @@ class ProfitAndLossTest extends TestCase
         $this->income(1_000_000, '2026-10-05');
         $this->income(3_000_000, '2026-12-05');
 
-        $months = $this->pnl()->monthly('2026-10-01', '2026-12-31');
+        $months = $this->pnl()->monthly('2026-10-01', '2026-12-21');
 
         // مهر: یک میلیون، آبان: سکوت کامل، آذر: سه میلیون
         $this->assertCount(3, $months);
@@ -266,7 +266,7 @@ class ProfitAndLossTest extends TestCase
         $this->income(2_000_000, '2026-10-20');
         $this->income(4_000_000, '2026-11-05');
 
-        $months = $this->pnl()->monthly('2026-10-01', '2026-11-30');
+        $months = $this->pnl()->monthly('2026-10-01', '2026-11-21');
 
         $this->assertSame($this->pnl()->income('2026-10-01', '2026-11-30'), (int) $months->sum('income'));
     }

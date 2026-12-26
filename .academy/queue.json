@@ -14,6 +14,7 @@
     "one_issue_per_commit": true
   },
   "done": [
+    79,
     76,
     84,
     77,
@@ -71,11 +72,6 @@
   ],
   "in_progress": null,
   "next": [
-    {
-      "issue": 79,
-      "title": "ترازنامهٔ جریان نقدی",
-      "why": "روی payments و expenses موجود سوار می‌شود"
-    },
     {
       "issue": 73,
       "title": "داشبورد: نمودارها و اعلان‌ها",

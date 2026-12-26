@@ -83,7 +83,7 @@ class ProfitAndLoss
      */
     public function monthly(?string $from = null, ?string $to = null): Collection
     {
-        $months = $this->monthsBetween($from, $to);
+        $months = $this->monthKeys($from, $to);
 
         $incomeByMonth = $this->payments($from, $to)
             ->groupBy(fn (Payment $payment) => jalali_date($payment->paid_at, 'Y/m'))
@@ -112,7 +112,8 @@ class ProfitAndLoss
      *
      * @return Collection<int, string>
      */
-    private function monthsBetween(?string $from, ?string $to): Collection
+    /** فهرست ماه‌های شمسیِ بازه؛ سرویس‌های دیگر هم از همین محاسبه استفاده می‌کنند. */
+    public function monthKeys(?string $from, ?string $to): Collection
     {
         $start = $from ? Carbon::parse($from)->startOfDay() : null;
         $end = $to ? Carbon::parse($to)->endOfDay() : now()->endOfDay();
@@ -135,21 +136,29 @@ class ProfitAndLoss
             return collect([jalali_date(now(), 'Y/m')]);
         }
 
-        // فهرست ماه‌های شمسیِ بازه با تکرار روی ماه‌های میلادی و یکتا کردن:
-        // هر ماه میلادی دقیقاً یک ماه شمسی است و ماه‌های شمسی متوالی از ماه‌های
-        // متوالی میلادی به دست می‌آیند، پس چیزی از قلم نمی‌افتد.
-        //
-        // حلقه روی خودِ Jalalian امن نبود: باید روز را به اول ماه قفل کرد و
-        // Jalalian::day() هم وجود ندارد. این روش هرگز بی‌نهایت نمی‌شود.
-        $months = collect();
-        $cursor = $start->copy()->startOfMonth();
+        // فهرست ماه‌های شمسیِ بازه را مستقیم روی شمارهٔ ماه شمسی می‌شماریم.
+        // پیمودن ماه‌های میلادی یک ماه شمسی را از قلم می‌انداخت: مثلاً دی از
+        // ۲۲ دسامبر شروع می‌شود و ۱ ژانویه (که هنوز دی است) ماهِ بعدی را
+        // می‌ساخت، پس بازهٔ «تا ۵ دی» اصلاً سطر دی نداشت. حساب صحیح بالا هم
+        // به روزِ Jalalian نیاز ندارد؛ فقط سال و ماه.
+        $first = jalali_date($start, 'Y/m');
+        $last = jalali_date($end, 'Y/m');
 
-        while ($cursor->lte($end)) {
-            $months->push(jalali_date($cursor, 'Y/m'));
-            $cursor->addMonthNoOverflow();
+        [$year, $month] = array_map('intval', explode('/', $first));
+        [$lastYear, $lastMonth] = array_map('intval', explode('/', $last));
+
+        $months = collect();
+
+        while ($year < $lastYear || ($year === $lastYear && $month <= $lastMonth)) {
+            $months->push(sprintf('%04d/%02d', $year, $month));
+
+            if (++$month > 12) {
+                $month = 1;
+                $year++;
+            }
         }
 
-        return $months->unique()->values();
+        return $months;
     }
 
     /** @return Collection<int, Payment> */

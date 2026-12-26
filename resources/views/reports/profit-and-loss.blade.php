@@ -3,7 +3,12 @@
 @section('title', 'صورت سود و زیان')
 
 <div>
-    <h1 class="text-2xl font-bold mb-4">صورت سود و زیان</h1>
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h1 class="text-2xl font-bold">صورت سود و زیان</h1>
+        <a href="{{ route('reports.cash-flow') }}" class="btn btn-sm btn-ghost">
+            ترازنامهٔ جریان نقدی
+        </a>
+    </div>
 
     <form method="GET" action="{{ route('reports.profit-and-loss') }}"
           class="bg-base-100 rounded-box shadow p-4 mb-6 flex flex-wrap items-end gap-3">
@@ -33,7 +38,7 @@
             خروجی PDF چاپ
         </a>
         <a class="btn btn-sm" href="{{ route('reports.profit-and-loss.export', $exportQuery + ['format' => 'csv']) }}">
-            خروجی CSV چاپ
+            خروجی CSV
         </a>
     </div>
 

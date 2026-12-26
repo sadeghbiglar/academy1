@@ -6,6 +6,7 @@ use App\Models\Discipline;
 use App\Models\Student;
 use App\Services\AcademicReport;
 use App\Services\BalanceReport;
+use App\Services\CashFlow;
 use App\Services\ExportService;
 use App\Services\ProfitAndLoss;
 use App\Services\TeacherHours;
@@ -30,6 +31,7 @@ class ExportController extends Controller
         private readonly BalanceReport $balances,
         private readonly AcademicReport $academic,
         private readonly ProfitAndLoss $pnl,
+        private readonly CashFlow $cashFlow,
         private readonly TeacherHours $hours,
     ) {}
 
@@ -110,6 +112,29 @@ class ExportController extends Controller
             'profit-and-loss',
             'صورت سود و زیان',
             ['ماه (شمسی)', 'درآمد', 'هزینه', 'سود/زیان'],
+            $rows,
+        );
+    }
+
+    /** ترازنامهٔ جریان نقدی به تفکیک ماه شمسی. */
+    public function cashFlow(Request $request): Response
+    {
+        [$from, $to] = $this->range($request);
+
+        $rows = $this->cashFlow->monthly($from, $to)->map(fn (array $row) => [
+            $row['label'],
+            $row['inflow'],
+            $row['refunds'],
+            $row['outflow'],
+            $row['net'],
+            $row['balance'],
+        ])->all();
+
+        return $this->respond(
+            $request,
+            'cash-flow',
+            'ترازنامهٔ جریان نقدی',
+            ['ماه (شمسی)', 'ورودی نقدی', 'برگشتی', 'خروجی', 'خالص جریان', 'ماندهٔ انباشته در بازه'],
             $rows,
         );
     }

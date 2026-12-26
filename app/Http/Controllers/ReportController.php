@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Models\Student;
 use App\Services\AcademicReport;
 use App\Services\BalanceReport;
+use App\Services\CashFlow;
 use App\Services\ProfitAndLoss;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,6 +24,7 @@ class ReportController extends Controller
         private readonly BalanceReport $report,
         private readonly AcademicReport $academic,
         private readonly ProfitAndLoss $pnl,
+        private readonly CashFlow $cashFlow,
     ) {}
 
     public function balances(Request $request): View
@@ -136,6 +138,27 @@ class ReportController extends Controller
             'byCategory' => $pnl->byCategory($from, $to),
             'fixedVsVariable' => $pnl->fixedVsVariable($from, $to),
             'monthly' => $pnl->monthly($from, $to),
+            'from' => $data['from'] ?? null,
+            'to' => $data['to'] ?? null,
+        ]);
+    }
+
+    /** ترازنامهٔ جریان نقدی: ورودی، برگشتی، خروجی و ماندهٔ انباشتهٔ بازه. */
+    public function cashFlow(Request $request): View
+    {
+        $data = $request->validate([
+            'from' => ['nullable', 'string'],
+            'to' => ['nullable', 'string'],
+        ]);
+
+        $from = $this->toMiladi($data['from'] ?? null);
+        $to = $this->toMiladi($data['to'] ?? null);
+
+        $rows = $this->cashFlow->monthly($from, $to);
+
+        return view('reports.cash-flow', [
+            'rows' => $rows,
+            'totals' => $this->cashFlow->totals($rows),
             'from' => $data['from'] ?? null,
             'to' => $data['to'] ?? null,
         ]);

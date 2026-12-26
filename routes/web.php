@@ -137,10 +137,15 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->middleware('role:admin,deputy')
         ->name('reports.discipline');
 
-    // صورت سود و زیان: فقط مدیر و امور مالی. معاون آموزشی به هزینه‌ها دسترسی ندارد.
+    // صورت سود و زیان و ترازنامهٔ جریان نقدی: فقط مدیر و امور مالی.
+    // معاون آموزشی به هزینه‌ها و پول دسترسی ندارد.
     Route::get('/reports/profit-and-loss', [ReportController::class, 'profitAndLoss'])
         ->middleware('role:admin,finance')
         ->name('reports.profit-and-loss');
+
+    Route::get('/reports/cash-flow', [ReportController::class, 'cashFlow'])
+        ->middleware('role:admin,finance')
+        ->name('reports.cash-flow');
 
     // خروجی گزارش‌ها (Excel/PDF): مجوزِ هر کدام همان مجوزِ صفحهٔ خودِ گزارش
     // است. یک آدرسِ مستقیم نباید بتواند چیزی را بدهد که صفحه‌اش پنهان است.
@@ -155,6 +160,10 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
     Route::get('/reports/profit-and-loss/export', [ExportController::class, 'profitAndLoss'])
         ->middleware('role:admin,finance')
         ->name('reports.profit-and-loss.export');
+
+    Route::get('/reports/cash-flow/export', [ExportController::class, 'cashFlow'])
+        ->middleware('role:admin,finance')
+        ->name('reports.cash-flow.export');
 
     Route::get('/reports/teacher-hours/export', [ExportController::class, 'teacherHours'])
         ->middleware('role:admin,deputy')

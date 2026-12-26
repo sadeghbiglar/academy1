@@ -46,7 +46,7 @@
             خروجی PDF چاپ
         </a>
         <a class="btn btn-sm" href="{{ route('reports.academic.export', $exportQuery + ['format' => 'csv']) }}">
-            خروجی CSV چاپ
+            خروجی CSV
         </a>
     </div>
 

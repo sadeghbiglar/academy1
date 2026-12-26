@@ -1,9 +1,11 @@
 <?php
 
 use App\Enums\Section;
+use App\Models\AcademicTerm;
 use App\Models\Setting;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Illuminate\Validation\ValidationException;
 use Livewire\WithFileUploads;
 use Mary\Traits\Toast;
 
@@ -51,6 +53,18 @@ class extends Component
     public string $invoiceNext = '';
 
     public string $academicYear = '';
+
+    // ── بازهٔ سال/ترم تحصیلی ───────────────────────────────
+    // این‌ها برای جدول ترم‌ها هستند (issue #66)، نه برای سربرگ چاپ:
+    // `academicYear`/`term` بالا فقط رشتهٔ نمایشی‌اند و هیچ‌جا با تاریخ
+    // مقایسه نمی‌شوند. بازهٔ واقعی اینجا ثبت می‌شود.
+
+    public string $termName = '';
+
+    /** میلادی ISO؛ نمایش و ورود شمسی است (R2). */
+    public string $termStart = '';
+
+    public string $termEnd = '';
 
     public string $term = '';
 
@@ -139,6 +153,64 @@ class extends Component
             : (string) (int) round($keep);
     }
 
+    // ── ترم‌های تحصیلی (issue #66) ─────────────────────────
+
+    public function saveTerm(): void
+    {
+        abort_unless(auth()->user()?->canSee(Section::Settings), 403);
+
+        $data = $this->validate([
+            'termName' => ['required', 'string', 'max:60'],
+            // فرمت ISO؛ قاعدهٔ date هر چیزی را که strtotime قبول کند می‌پذیرد
+            'termStart' => ['required', 'date_format:Y-m-d'],
+            'termEnd' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        try {
+            AcademicTerm::create([
+                'name' => $data['termName'],
+                'starts_on' => $data['termStart'],
+                'ends_on' => $data['termEnd'],
+            ]);
+        } catch (ValidationException $e) {
+            // قواعد بازه (پایان پیش از شروع، هم‌پوشانی) داخل مدل است تا هر
+            // مسیرِ دیگری هم همان را رعایت کند؛ کلیدش اما به نامِ فرم نمی‌خورد،
+            // پس این‌جا به `termName` نگاشت می‌شود تا پیام زیر فرم دیده شود.
+            // errors() آرایهٔ کلیددار است؛ spread روی کلیدهای رشته‌ای به
+            // named argument تبدیل می‌شود و array_merge خطا می‌دهد.
+            $this->addError('termName', collect($e->errors())->flatten()->implode(' '));
+
+            return;
+        }
+
+        $this->reset(['termName', 'termStart', 'termEnd']);
+        $this->success('ترم ثبت شد.', position: 'toast-bottom');
+    }
+
+    public function makeCurrentTerm(int $id): void
+    {
+        abort_unless(auth()->user()?->canSee(Section::Settings), 403);
+
+        $term = AcademicTerm::find($id);
+
+        if ($term === null) {
+            $this->error('ترم پیدا نشد.', position: 'toast-bottom');
+
+            return;
+        }
+
+        $term->makeCurrent();
+        $this->success('ترم جاری عوض شد.', position: 'toast-bottom');
+    }
+
+    public function deleteTerm(int $id): void
+    {
+        abort_unless(auth()->user()?->canSee(Section::Settings), 403);
+
+        AcademicTerm::find($id)?->delete();
+        $this->success('ترم حذف شد.', position: 'toast-bottom');
+    }
+
     /**
      * لوگو در public/logo ذخیره می‌شود، نه storage: سربرگ چاپ و خروجی PDF
      * هر دو با public_path() دنبالش می‌گردند (ExportService::logoUrl)، و
@@ -176,7 +248,10 @@ class extends Component
 
     public function render()
     {
-        return view('pages.settings.index');
+        return view('pages.settings.index', [
+            // جدیدترین بازه بالا؛ جاری‌ها در هر حال دیده می‌شوند
+            'terms' => AcademicTerm::query()->latestFirst()->get(),
+        ]);
     }
 }
 

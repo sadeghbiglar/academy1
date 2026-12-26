@@ -128,4 +128,94 @@
 
         <x-button label="ذخیرهٔ تنظیمات" type="submit" class="btn-primary" icon="o-check" />
     </form>
+
+    {{--
+        بازهٔ واقعی سال/ترم (issue #66) — بیرونِ فرمِ بالا، چون دکمه‌هایش
+        ذخیرهٔ فرمِ تنظیمات نیستند. فیلدهای «سال/ترم جاری» داخل فرم فقط
+        رشتهٔ سربرگ چاپ‌اند و هیچ‌جا با تاریخ مقایسه نمی‌شوند؛ این جدول همان
+        بازه‌ای است که گزارش‌ها و برنامه باید به آن گره بخورند.
+    --}}
+    <x-card title="بازهٔ سال/ترم تحصیلی" class="mt-6">
+        <div class="grid sm:grid-cols-3 gap-3 items-end">
+            <x-input
+                label="نام ترم"
+                wire:model="termName"
+                placeholder="ترم اول ۱۴۰۵–۱۴۰۶" />
+
+            <div>
+                <span class="label-text mb-1 block">شروع (شمسی)</span>
+                <livewire:jalali-date-picker wire:model.live="termStart" label="" />
+            </div>
+
+            <div>
+                <span class="label-text mb-1 block">پایان (شمسی)</span>
+                <livewire:jalali-date-picker wire:model.live="termEnd" label="" />
+            </div>
+        </div>
+
+        @error('termName')
+            <p class="text-error text-xs mt-2">{{ $message }}</p>
+        @enderror
+
+        <x-button
+            label="افزودن ترم"
+            icon="o-plus"
+            type="button"
+            class="btn-primary btn-sm mt-3"
+            wire:click="saveTerm"
+            wire:loading.attr="disabled"
+            wire:target="saveTerm" />
+
+        <div class="mt-5">
+            @empty($terms)
+                <p class="text-sm opacity-60">هنوز ترمی ثبت نشده است.</p>
+            @else
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>نام</th>
+                            <th>بازه (شمسی)</th>
+                            <th>وضعیت</th>
+                            <th>جاری</th>
+                            <th class="text-left">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($terms as $term)
+                            <tr wire:key="term-{{ $term->id }}">
+                                <td>{{ $term->name }}</td>
+                                <td>{{ $term->jalaliRange() }}</td>
+                                <td>
+                                    <span class="badge {{ $term->statusColor() }}">
+                                        {{ $term->statusLabel() }}
+                                    </span>
+                                </td>
+                                <td>{{ $term->is_current ? '✓' : '—' }}</td>
+                                <td class="text-left whitespace-nowrap">
+                                    @unless ($term->is_current)
+                                        <x-button
+                                            label="جاری شود"
+                                            type="button"
+                                            class="btn-ghost btn-xs"
+                                            wire:click="makeCurrentTerm({{ $term->id }})"
+                                            wire:loading.attr="disabled"
+                                            wire:target="makeCurrentTerm" />
+                                    @endunless
+
+                                    <x-button
+                                        label="حذف"
+                                        type="button"
+                                        class="btn-error btn-ghost btn-xs"
+                                        wire:confirm="ترم «{{ $term->name }}» حذف شود؟"
+                                        wire:click="deleteTerm({{ $term->id }})"
+                                        wire:loading.attr="disabled"
+                                        wire:target="deleteTerm" />
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endempty
+        </div>
+    </x-card>
 </div>

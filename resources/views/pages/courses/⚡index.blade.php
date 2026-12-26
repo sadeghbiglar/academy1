@@ -223,7 +223,13 @@ class extends Component {
     /** فرم ویرایش با همان نام‌های فرم ایجاد پر می‌شود تا یک منطق اعتبارسنجی داشته باشیم. */
     public function editCourse(int $id): void
     {
-        $course = Course::findOrFail($id);
+        $course = Course::find($id);
+
+        // شناسهٔ ناموجود نباید استثنا بدهد: کلیک روی لینک کهنه یا شناسهٔ حذف‌شده
+        // باید بی‌صدا فرم را بسته نگه دارد، نه صفحه را با 404 یا خطا بکشد.
+        if ($course === null) {
+            return;
+        }
 
         $this->editingCourseId = $course->id;
 

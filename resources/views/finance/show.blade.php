@@ -152,41 +152,11 @@
 
         <div class="space-y-4">
             @if ($invoice->status->acceptsPayment())
-                <form method="POST" action="{{ route('finance.payments.store', $invoice) }}"
-                      class="bg-base-100 rounded-box shadow p-4 space-y-3">
-                    @csrf
-                    <h3 class="font-bold">ثبت پرداخت</h3>
-
-                    <label class="form-control w-full">
-                        <span class="label-text mb-1">مبلغ (تومان)</span>
-                        <input type="number" name="amount" min="1" step="1" required
-                               value="{{ $invoice->remaining() > 0 ? $invoice->remaining() : '' }}"
-                               class="input input-bordered input-sm w-full" />
-                    </label>
-
-                    <label class="form-control w-full">
-                        <span class="label-text mb-1">روش پرداخت</span>
-                        <select name="method" class="select select-bordered select-sm w-full">
-                            @foreach (\App\Enums\PaymentMethod::cases() as $method)
-                                <option value="{{ $method->value }}">{{ $method->label() }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-
-                    <label class="form-control w-full">
-                        <span class="label-text mb-1">تاریخ پرداخت (میلادی)</span>
-                        <input type="date" name="paid_at" value="{{ today()->toDateString() }}"
-                               class="input input-bordered input-sm w-full" />
-                    </label>
-
-                    <label class="form-control w-full">
-                        <span class="label-text mb-1">شمارهٔ پیگیری</span>
-                        <input type="text" name="reference" class="input input-bordered input-sm w-full" />
-                        <span class="label-text-alt opacity-60">برای کارت و چک الزامی است.</span>
-                    </label>
-
-                    <button type="submit" class="btn btn-primary btn-sm w-full">ثبت پرداخت</button>
-                </form>
+                {{-- فرمِ پرداخت یک کامپوننت Livewire است: تنها راه ورود تاریخ
+                     JalaliDatePicker است (R2) و این فرم تنها جایی بود که هنوز
+                     `<input type="date">` میلادی داشت. خودِ صفحه Blade است،
+                     پس رندرِ بقیهٔ فاکتور بعد از ثبت با redirect تازه می‌شود. --}}
+                <livewire:payment-form :invoice="$invoice" />
             @else
                 <div class="alert alert-info">
                     این فاکتور در وضعیت «{{ $invoice->statusLabel() }}» پرداخت نمی‌پذیرد.

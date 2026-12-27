@@ -88,6 +88,7 @@ enum Section: string
             self::Teachers => 'teachers.index',
             self::Users => 'users.index',
             self::Courses => 'courses.index',
+            self::Enrollments => 'enrollments.index',
             self::Attendance => 'attendance.index',
             self::Payrolls => 'payrolls.index',
             self::Schedule => 'schedule.index',

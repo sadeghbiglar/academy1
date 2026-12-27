@@ -62,6 +62,11 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->middleware('role:admin,deputy,teacher')
         ->name('students.transcript.print');
 
+    // ثبت‌نام‌ها و صف انتظار: همان نقش‌های پذیرش/کارمند و مدیر/معاون
+    Route::livewire('/enrollments', 'pages::enrollments.index')
+        ->middleware('role:admin,deputy,staff,reception')
+        ->name('enrollments.index');
+
     // دوره‌ها: مدیر، معاون (ثبت‌نام و ارزیابی)، پذیرش (ثبت‌نام و فاکتور) و
     // دبیر برای «کلاس‌های خودش». امور مالی دوره را می‌بیند ولی ویرایشش نه.
     Route::livewire('/courses', 'pages::courses.index')

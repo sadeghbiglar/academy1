@@ -44,8 +44,20 @@
   ستون `date` به‌صورت `YYYY-MM-DD 00:00:00` ذخیره می‌شود و مقایسهٔ رشته‌ای
   آخرین روز ماه را از قلم می‌انداخت.
 
+## صفحهٔ ثبت‌نام‌ها و لیست انتظار (#92)
+- مسیر `/enrollments` (`enrollments.index`) با `role:admin,deputy,staff,reception`؛
+  `Section::Enrollments` هم به همین مسیر وصل شد و در منوی نقش‌های مجاز دیده می‌شود.
+- `resources/views/pages/enrollments/⚡index.blade.php`: آمار هر وضعیت، جست‌وجوی
+  نام/کد ملی، فیلتر وضعیت و دوره، صفحه‌بندی ۱۵تایی.
+- تأیید (`confirmEnrollment`) از `CourseEnrollment::confirm()` استفاده می‌کند؛
+  ظرفیت و تداخل زمانی دوباره داخل مدل بررسی می‌شود و خطا (`ValidationException`)
+  به پیام قابل‌فهم تبدیل می‌شود. لغو (`cancelEnrollment`) با `cancel()` وضعیت را
+  `cancelled` می‌کند و رکورد می‌ماند.
+- تست‌ها: `tests/Feature/EnrollmentsPageTest.php` (نقش‌ها، فیلترها، تأیید، پر بودن
+  ظرفیت، لغو، لینک منو).
+
 ## تست‌ها
-`CourseAndSubjectTest`, `CourseCreateFormTest`, `CourseEditFormTest`,
+`CourseAndSubjectTest`, `EnrollmentsPageTest`, `CourseCreateFormTest`, `CourseEditFormTest`,
 `CourseDetailsTest`, `CourseDeleteTest`, `ClassSessionTest`,
 `ConflictDetectorTest`, `ScheduleCalendarTest`, `AcademyFlowTest`,
 `AcademicTermTest`, `HolidayTest`.

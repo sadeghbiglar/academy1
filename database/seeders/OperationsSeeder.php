@@ -39,7 +39,7 @@ class OperationsSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::query()->where('role', Role::Admin)->first()
+        $admin = User::query()->whereIn('role', [Role::Admin->value, Role::SuperAdmin->value])->first()
             ?? User::query()->first();
 
         $this->seedEnrollmentsAndLearning();

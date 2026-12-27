@@ -31,6 +31,11 @@ class EnsureUserHasRole
                 ->withErrors(['email' => 'حساب کاربری شما غیرفعال شده است.']);
         }
 
+        // سوپر ادمین بالاتر از هر نقش دیگری است و در همهٔ مسیرها مجاز است
+        if ($user->isSuperAdmin()) {
+            return $next($request);
+        }
+
         $allowed = array_map(fn ($r) => Role::tryFrom($r), $roles);
         $allowed = array_filter($allowed);
 

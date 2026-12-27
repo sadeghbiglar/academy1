@@ -11,7 +11,8 @@ namespace App\Enums;
  */
 enum Role: string
 {
-    case Admin = 'admin';          // مدیر: دسترسی کامل
+    case SuperAdmin = 'super_admin'; // سوپر ادمین: بالاترین اختیار، مدیریت مدیران
+    case Admin = 'admin';          // مدیر: دسترسی کامل به همه بخش‌ها
     case Deputy = 'deputy';        // معاون آموزشی: دانش‌آموز، استاد، دوره، نمره
     case Finance = 'finance';      // امور مالی: فاکتور، پرداخت، گزارش مالی
     case Teacher = 'teacher';      // دبیر: کلاس‌های خودش، حضور، نمره
@@ -20,6 +21,7 @@ enum Role: string
     public function label(): string
     {
         return match ($this) {
+            self::SuperAdmin => 'سوپر ادمین',
             self::Admin => 'مدیر',
             self::Deputy => 'معاون آموزشی',
             self::Finance => 'امور مالی',
@@ -38,7 +40,7 @@ enum Role: string
     public function sections(): array
     {
         return match ($this) {
-            self::Admin => Section::cases(),
+            self::SuperAdmin, self::Admin => Section::cases(),
             // معاون آموزشی به پول دسترسی ندارد و کاربران را هم نمی‌سازد
             self::Deputy => [
                 Section::Dashboard, Section::Students, Section::Teachers, Section::Subjects,
@@ -58,6 +60,12 @@ enum Role: string
                 Section::Dashboard, Section::Students, Section::Enrollments, Section::Finance, Section::Profile,
             ],
         };
+    }
+
+    /** نقش‌هایی که «مدیریت کاربران»شان فقط با سوپر ادمین است. */
+    public function isPrivileged(): bool
+    {
+        return $this === self::SuperAdmin || $this === self::Admin;
     }
 
     public function canSee(string|Section $section): bool

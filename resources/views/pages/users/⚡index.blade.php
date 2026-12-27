@@ -92,10 +92,15 @@ class extends Component
     #[Computed]
     public function roleOptions(): array
     {
-        return array_map(
-            fn (Role $role) => ['id' => $role->value, 'name' => $role->label()],
-            Role::cases(),
-        );
+        $actor = auth()->user();
+
+        // نقش‌های مدیریتی (ادمین/سوپر ادمین) فقط در دسترس سوپر ادمین است؛
+        // مدیر عادی نباید حتی گزینه‌اش را در فهرست ببیند
+        return collect(Role::cases())
+            ->filter(fn (Role $role) => $actor?->isSuperAdmin() || ! $role->isPrivileged())
+            ->map(fn (Role $role) => ['id' => $role->value, 'name' => $role->label()])
+            ->values()
+            ->all();
     }
 
     public function openCreate(): void
@@ -112,6 +117,14 @@ class extends Component
         abort_unless(auth()->user()?->canSee(\App\Enums\Section::Users), 403);
 
         $user = User::findOrFail($id);
+
+        if ($user->id !== auth()->id()
+            && $user->role?->isPrivileged()
+            && ! auth()->user()->isSuperAdmin()) {
+            $this->warning('ویرایش حساب مدیر فقط با سوپر ادمین ممکن است.', position: 'toast-bottom');
+
+            return;
+        }
 
         $this->editingUserId = $user->id;
         $this->name = $user->name;
@@ -135,13 +148,54 @@ class extends Component
         $this->email = trim($this->email);
 
         $data = $this->validate($this->rules());
+        $actor = auth()->user();
+        $chosenRole = Role::tryFrom($data['role']);
+
+        // ساخت حساب مدیریتی فقط در اختیار سوپر ادمین است
+        if ($this->editingUserId === null && $chosenRole?->isPrivileged() && ! $actor->isSuperAdmin()) {
+            $this->addError('role', 'ساخت حساب مدیر فقط با سوپر ادمین ممکن است.');
+
+            return;
+        }
 
         if ($this->editingUserId !== null) {
             $user = User::findOrFail($this->editingUserId);
 
-            // آخرین حساب مدیر نباید غیرفعال یا تغییر نقش شود؛ سامانه بی‌مدیر می‌ماند
-            if ($user->is_admin && ($data['role'] !== Role::Admin->value || ! $data['is_active'])) {
+            // مدیر عادی نمی‌تواند حساب مدیریتی دیگری را ویرایش یا نقشی را به
+            // مدیریتی ارتقا دهد؛ ویرایش حساب خودش آزاد است
+            if ($user->id !== $actor->id
+                && $user->role?->isPrivileged()
+                && ! $actor->isSuperAdmin()) {
+                $this->addError('role', 'ویرایش حساب مدیر فقط با سوپر ادمین ممکن است.');
+
+                return;
+            }
+
+            if ($user->id !== $actor->id
+                && $chosenRole?->isPrivileged()
+                && $chosenRole !== $user->role
+                && ! $actor->isSuperAdmin()) {
+                $this->addError('role', 'ارتقا به نقش مدیریتی فقط با سوپر ادمین ممکن است.');
+
+                return;
+            }
+
+            $leavesPrivileged = $user->role?->isPrivileged()
+                && (! $chosenRole?->isPrivileged() || ! $data['is_active']);
+
+            // آخرین حساب مدیر نباید غیرفعال یا غیرمدیر شود؛ سامانه بی‌مدیر می‌ماند
+            if ($leavesPrivileged
+                && User::query()->whereIn('role', [Role::Admin->value, Role::SuperAdmin->value])->count() <= 1) {
                 $this->addError('role', 'نمی‌توان آخرین حساب مدیر را غیرفعال یا تغییر نقش داد.');
+
+                return;
+            }
+
+            // آخرین سوپر ادمین هم نباید بی‌سوپر ادمین بماند
+            if ($user->role === Role::SuperAdmin
+                && $chosenRole !== Role::SuperAdmin
+                && User::query()->where('role', Role::SuperAdmin->value)->count() <= 1) {
+                $this->addError('role', 'آخرین سوپر ادمین را نمی‌توان تغییر نقش داد.');
 
                 return;
             }
@@ -215,6 +269,12 @@ class extends Component
 
         $user = User::findOrFail($id);
 
+        if ($user->role?->isPrivileged() && ! auth()->user()->isSuperAdmin()) {
+            $this->warning('صدور رمز موقت برای حساب مدیر فقط با سوپر ادمین ممکن است.', position: 'toast-bottom');
+
+            return;
+        }
+
         if ($user->is_admin && $user->id === auth()->id()) {
             $this->warning('نمی‌توانید رمز موقتِ حساب خودتان را صادر کنید.', position: 'toast-bottom');
 
@@ -235,6 +295,19 @@ class extends Component
 
         $user = User::findOrFail($id);
 
+        if ($user->role?->isPrivileged() && ! auth()->user()->isSuperAdmin()) {
+            $this->warning('تغییر وضعیت حساب مدیر فقط با سوپر ادمین ممکن است.', position: 'toast-bottom');
+
+            return;
+        }
+
+        if ($user->role === Role::SuperAdmin && $user->is_active
+            && User::query()->where('role', Role::SuperAdmin->value)->count() <= 1) {
+            $this->warning('آخرین سوپر ادمین را نمی‌توان غیرفعال کرد.', position: 'toast-bottom');
+
+            return;
+        }
+
         if ($user->is_admin && $user->id === auth()->id()) {
             $this->warning('نمی‌توانید حساب فعالِ خودتان را غیرفعال کنید.', position: 'toast-bottom');
 
@@ -252,6 +325,16 @@ class extends Component
     public function confirmDelete(int $id): void
     {
         abort_unless(auth()->user()?->canSee(\App\Enums\Section::Users), 403);
+
+        $deleting = User::findOrFail($id);
+
+        if ($deleting->id !== auth()->id()
+            && $deleting->role?->isPrivileged()
+            && ! auth()->user()->isSuperAdmin()) {
+            $this->warning('حذف حساب مدیر فقط با سوپر ادمین ممکن است.', position: 'toast-bottom');
+
+            return;
+        }
 
         $this->deletingUserId = $id;
         $this->showDeleteModal = true;
@@ -279,7 +362,21 @@ class extends Component
             return;
         }
 
-        if ($user->is_admin && User::query()->where('role', Role::Admin)->count() <= 1) {
+        if ($user->role?->isPrivileged() && ! auth()->user()->isSuperAdmin()) {
+            $this->addError('deletingUserId', 'حذف حساب مدیر فقط با سوپر ادمین ممکن است.');
+
+            return;
+        }
+
+        if ($user->role === Role::SuperAdmin
+            && User::query()->where('role', Role::SuperAdmin->value)->count() <= 1) {
+            $this->addError('deletingUserId', 'آخرین سوپر ادمین قابل حذف نیست.');
+
+            return;
+        }
+
+        if ($user->role?->isPrivileged()
+            && User::query()->whereIn('role', [Role::Admin->value, Role::SuperAdmin->value])->count() <= 1) {
             $this->addError('deletingUserId', 'آخرین حساب مدیر قابل حذف نیست.');
 
             return;

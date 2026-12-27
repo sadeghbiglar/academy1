@@ -60,6 +60,12 @@ class UserFactory extends Factory
         ]);
     }
 
+    /** کاربر سوپر ادمین — بالاترین اختیار و مدیریت مدیران. */
+    public function superAdmin(): static
+    {
+        return $this->state(fn () => ['role' => Role::SuperAdmin]);
+    }
+
     /** کاربر مدیر — همه بخش‌ها را می‌بیند. */
     public function admin(): static
     {

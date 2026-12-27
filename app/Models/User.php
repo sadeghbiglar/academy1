@@ -56,7 +56,12 @@ class User extends Authenticatable
 
     public function getIsAdminAttribute(): bool
     {
-        return $this->role === Role::Admin;
+        return $this->role === Role::Admin || $this->role === Role::SuperAdmin;
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === Role::SuperAdmin;
     }
 
     public function getRoleLabelAttribute(): string

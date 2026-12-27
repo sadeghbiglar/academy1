@@ -17,21 +17,21 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // حساب مدیر برای ورود اولیه. رمز پیش‌فرض فقط برای محیط توسعه/داده
-        // نمونه است و باید در محیط واقعی عوض شود.
+        // حساب اولیهٔ سامانه «سوپر ادمین» است تا بتواند مدیران را بسازد؛ رمز
+        // پیش‌فرض فقط برای محیط توسعه/داده نمونه است و باید عوض شود.
         User::firstOrCreate(
             ['email' => 'admin@academy.test'],
             [
                 'name' => 'مدیر آموزشگاه',
                 'first_name' => 'مدیر',
                 'last_name' => 'آموزشگاه',
-                'role' => Role::Admin,
+                'role' => Role::SuperAdmin,
                 'password' => bcrypt('password'),
             ],
         );
 
         // یک نمونه از هر نقش، تا داده نمونه واقع‌نما باشد و مجوزها قابل امتحان
-        foreach ([Role::Deputy, Role::Finance, Role::Teacher, Role::Reception] as $role) {
+        foreach ([Role::Admin, Role::Deputy, Role::Finance, Role::Teacher, Role::Reception] as $role) {
             User::firstOrCreate(
                 ['email' => $role->value.'@academy.test'],
                 [

@@ -14,6 +14,7 @@
     "one_issue_per_commit": true
   },
   "done": [
+    73,
     79,
     76,
     84,
@@ -72,11 +73,6 @@
   ],
   "in_progress": null,
   "next": [
-    {
-      "issue": 73,
-      "title": "داشبورد: نمودارها و اعلان‌ها",
-      "why": "داده‌ها در DashboardReport هست؛ فقط نمایش کم دارد"
-    },
     {
       "issue": 69,
       "title": "محتوا و سرفصل دوره",

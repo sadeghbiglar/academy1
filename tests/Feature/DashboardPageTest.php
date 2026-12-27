@@ -93,10 +93,14 @@ class DashboardPageTest extends TestCase
             ->get('/dashboard')
             ->assertOk()
             ->assertSee('روند ثبت‌نام')
-            ->assertSee('درآمد شش ماه')
+            ->assertSee('درآمد و هزینه ۱۲ ماه')
             ->assertSee('حضور هفته')
             ->assertSee('کارهای امروز')
-            ->assertSee('قسط‌های سررسیدشده');
+            ->assertSee('قسط‌های سررسیدشده')
+            ->assertSee('cdn.jsdelivr.net/npm/chart.js')
+            ->assertSee('chart-enrollments')
+            ->assertSee('chart-finance')
+            ->assertSee('chart-attendance');
     }
 
     public function test_a_role_without_the_section_sees_no_chart_for_it(): void
@@ -109,6 +113,8 @@ class DashboardPageTest extends TestCase
 
         $this->assertStringContainsString('روند ثبت‌نام', $html);
         $this->assertStringNotContainsString('حضور هفته', $html);
+        // نمودار حضور هم برای پذیرش ساخته نمی‌شود
+        $this->assertStringNotContainsString('chart-attendance', $html);
     }
 
     /** کارت‌هایی که صفحه برای این نقش می‌سازد. */

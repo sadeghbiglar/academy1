@@ -139,6 +139,19 @@ class DashboardReport
     }
 
     /**
+     * هزینه هر ماه شمسی در N ماه اخیر، قدیمی‌ترین اول — جفتِ incomeTrend
+     * برای نمودار درآمد و هزینه. همان عددهای صورت سود و زیان.
+     *
+     * @return Collection<int, array{key: string, label: string, year: int, month: int, from: string, to: string, value: int}>
+     */
+    public function expenseTrend(int $months = 6): Collection
+    {
+        return $this->recentMonths($months)->map(fn (array $month) => $month + [
+            'value' => (int) $this->pnl->monthly($month['from'], $month['to'])->sum('expenses'),
+        ]);
+    }
+
+    /**
      * حضور هر روز از هفتهٔ جاری، شنبه تا جمعه.
      *
      * @return Collection<int, array{date: string, day: WeekDay, label: string, short: string, present: int, late: int, absent: int, excused: int, total: int, rate: float|null}>

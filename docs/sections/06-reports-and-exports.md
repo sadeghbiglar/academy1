@@ -41,8 +41,6 @@ Excel می‌افتد تا یک پارامترِ خراب گزارش را از �
 `ProfitAndLossTest`, `CashFlowReportTest`, `TeacherHoursTest`, `PersianDigitsInPrintTest`.
 
 ## باقی‌مانده
-- **#73 نمودارها و اعلان‌های داشبورد**: عددها و کارت‌ها هستند، ولی نمودار و
-  اعلان تعاملی نداریم.
 - **#75 تولید واقعی فایل PDF**: `ExportService::renderPdf` از مرورگر/ابزار
   نصب‌شده بهره می‌برد؛ روی محیطی که آن ابزار نباشد، مسیر PDF نیاز به
   کتابخانهٔ خالص PHP (مثل dompdf) دارد.

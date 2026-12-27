@@ -4,12 +4,14 @@ namespace Tests\Feature;
 
 use App\Enums\AttendanceStatus;
 use App\Enums\EnrollmentStatus;
+use App\Enums\ExpenseCategory;
 use App\Enums\InvoiceStatus;
 use App\Enums\WeekDay;
 use App\Models\Attendance;
 use App\Models\ClassSession;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
+use App\Models\Expense;
 use App\Models\Installment;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -350,5 +352,30 @@ class DashboardReportTest extends TestCase
 
         $this->assertCount(1, $absences);
         $this->assertSame($students[0]->id, $absences->first()->student_id);
+    }
+    // ── روند هزینه ─────────────────────────────────────────
+
+    public function test_the_expense_trend_uses_the_profit_and_loss_numbers(): void
+    {
+        Expense::record(ExpenseCategory::Rent, 'اجاره', 2_000_000, now()->toDateString());
+
+        $trend = $this->report()->expenseTrend(12);
+
+        $this->assertCount(12, $trend);
+        $this->assertSame(2_000_000, $trend->last()['value']);
+        // ماه‌های بدون هزینه صفر می‌مانند، حذف نمی‌شوند
+        $this->assertSame(0, $trend->first()['value']);
+    }
+
+    public function test_expense_trend_is_empty_friendly_and_oldest_first(): void
+    {
+        $trend = $this->report()->expenseTrend(6);
+
+        $this->assertCount(6, $trend);
+        $this->assertSame(
+            $trend->pluck('key')->sort()->values()->all(),
+            $trend->pluck('key')->all(),
+        );
+        $this->assertSame(0, $trend->sum('value'));
     }
 }

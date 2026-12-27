@@ -53,89 +53,55 @@
         </div>
     @endif
 
-    {{-- نمودارها: میله‌های CSS‌اند، نه کتابخانهٔ جاوااسکریپت — داده از سرور
-         می‌آید و همین‌جا رندر می‌شود، پس بدون اسکریپتِ جانبی هم کار می‌کند --}}
-    @if ($enrollments || $income || $week)
+    {{-- نمودارها با Chart.js از CDN رندر می‌شوند؛ داده از سرور و از همان
+         سرویس‌های DashboardReport/ProfitAndLoss می‌آید و در JSON پایین صفحه
+         به اسکریپت می‌رسد. هر نمودار فقط برای نقشی که بخشِ آن را می‌بیند
+         ساخته می‌شود --}}
+    @if ($charts !== [])
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+
         <div class="grid gap-4 md:grid-cols-3 mt-4">
-            @if ($enrollments)
+            @foreach ($charts as $chart)
                 <div class="card bg-base-100 shadow">
                     <div class="card-body">
-                        <h2 class="card-title text-base">روند ثبت‌نام</h2>
-                        <p class="text-xs opacity-60">
-                            {{ $enrollments->first()['label'] }} تا {{ $enrollments->last()['label'] }}
-                        </p>
+                        <h2 class="card-title text-base">{{ $chart['title'] }}</h2>
 
-                        <div class="flex items-end gap-1 h-32 border-b border-base-300">
-                            @foreach ($enrollments as $bar)
-                                <div class="flex-1 bg-primary rounded-t"
-                                     style="height: {{ $bar['percent'] }}%"
-                                     title="{{ $bar['label'] }} {{ to_persian_digits($bar['value']) }}"></div>
-                            @endforeach
-                        </div>
-
-                        <div class="flex gap-1 text-xs opacity-70 mt-1">
-                            @foreach ($enrollments as $bar)
-                                <div class="flex-1 text-center">{{ to_persian_digits($bar['month']) }}</div>
-                            @endforeach
+                        <div class="h-56">
+                            <canvas id="{{ $chart['id'] }}" role="img" aria-label="{{ $chart['title'] }}"></canvas>
                         </div>
                     </div>
                 </div>
-            @endif
-
-            @if ($income)
-                <div class="card bg-base-100 shadow">
-                    <div class="card-body">
-                        <h2 class="card-title text-base">درآمد شش ماه</h2>
-                        <p class="text-xs opacity-60">
-                            {{ $income->first()['label'] }} تا {{ $income->last()['label'] }}
-                        </p>
-
-                        <div class="flex items-end gap-1 h-32 border-b border-base-300">
-                            @foreach ($income as $bar)
-                                <div class="flex-1 bg-secondary rounded-t"
-                                     style="height: {{ $bar['percent'] }}%"
-                                     title="{{ $bar['label'] }}: {{ to_persian_digits(number_format($bar['value'])) }} تومان"></div>
-                            @endforeach
-                        </div>
-
-                        <div class="flex gap-1 text-xs opacity-70 mt-1">
-                            @foreach ($income as $bar)
-                                <div class="flex-1 text-center">{{ to_persian_digits($bar['month']) }}</div>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            @if ($week)
-                <div class="card bg-base-100 shadow">
-                    <div class="card-body">
-                        <h2 class="card-title text-base">حضور هفته</h2>
-                        <p class="text-xs opacity-60">سبز حاضر، قرمز غایب؛ تأخیر حاضر حساب می‌شود</p>
-
-                        <div class="flex items-end gap-1 h-32 border-b border-base-300">
-                            @foreach ($week as $day)
-                                <div class="flex-1 flex flex-col justify-end h-full"
-                                     title="{{ $day['label'] }}: {{ to_persian_digits($day['present']) }} حاضر، {{ to_persian_digits($day['absent']) }} غایب">
-                                    @if ($day['total'] > 0)
-                                        <div class="bg-error rounded-t"
-                                             style="height: {{ (int) round($day['percent'] * (100 - $day['presentPercent']) / 100) }}%"></div>
-                                        <div class="bg-success"
-                                             style="height: {{ (int) round($day['percent'] * $day['presentPercent'] / 100) }}%"></div>
-                                    @endif
-                                </div>
-                            @endforeach
-                        </div>
-
-                        <div class="flex gap-1 text-xs opacity-70 mt-1">
-                            @foreach ($week as $day)
-                                <div class="flex-1 text-center" title="{{ $day['label'] }}">{{ $day['short'] }}</div>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-            @endif
+            @endforeach
         </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                if (typeof Chart === 'undefined') {
+                    return;
+                }
+
+                const charts = @json($charts);
+
+                charts.forEach(function (cfg) {
+                    const canvas = document.getElementById(cfg.id);
+
+                    if (!canvas) {
+                        return;
+                    }
+
+                    new Chart(canvas, {
+                        type: cfg.type,
+                        data: { labels: cfg.labels, datasets: cfg.datasets },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { position: 'bottom' } },
+                            scales: { y: { beginAtZero: true } },
+                        },
+                    });
+                });
+            });
+        </script>
     @endif
 
     {{-- کارهای امروز --}}

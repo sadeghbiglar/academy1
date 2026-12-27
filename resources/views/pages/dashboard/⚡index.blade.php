@@ -4,7 +4,6 @@ use App\Enums\Section;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Services\DashboardReport;
-use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -86,17 +85,53 @@ class extends Component {
             ];
         }
 
-        $enrollments = $canEnrollments
-            ? $this->bars($report->enrollmentTrend(6), 'value')
-            : null;
+        $charts = [];
 
-        $income = $canFinance
-            ? $this->bars($report->incomeTrend(6), 'value')
-            : null;
+        if ($canEnrollments) {
+            $rows = $report->enrollmentTrend(6);
 
-        $week = $canAttendance
-            ? $this->weekBars($report->weeklyAttendance($teacherId))
-            : null;
+            $charts[] = [
+                'id' => 'chart-enrollments',
+                'title' => 'روند ثبت‌نام',
+                'type' => 'bar',
+                'labels' => $rows->pluck('label')->all(),
+                'datasets' => [
+                    ['label' => 'ثبت‌نام', 'data' => $rows->pluck('value')->all(), 'backgroundColor' => '#3b82f6'],
+                ],
+            ];
+        }
+
+        if ($canFinance) {
+            // درآمد و هزینهٔ دوازده ماه اخیر؛ هر دو از یک منبع (ProfitAndLoss)
+            $incomeRows = $report->incomeTrend(12);
+            $expenseRows = $report->expenseTrend(12);
+
+            $charts[] = [
+                'id' => 'chart-finance',
+                'title' => 'درآمد و هزینه ۱۲ ماه',
+                'type' => 'bar',
+                'labels' => $incomeRows->pluck('label')->all(),
+                'datasets' => [
+                    ['label' => 'درآمد', 'data' => $incomeRows->pluck('value')->all(), 'backgroundColor' => '#10b981'],
+                    ['label' => 'هزینه', 'data' => $expenseRows->pluck('value')->all(), 'backgroundColor' => '#ef4444'],
+                ],
+            ];
+        }
+
+        if ($canAttendance) {
+            $days = $report->weeklyAttendance($teacherId);
+
+            $charts[] = [
+                'id' => 'chart-attendance',
+                'title' => 'حضور هفته',
+                'type' => 'bar',
+                'labels' => $days->pluck('short')->all(),
+                'datasets' => [
+                    ['label' => 'حاضر', 'data' => $days->pluck('present')->all(), 'backgroundColor' => '#22c55e'],
+                    ['label' => 'غایب', 'data' => $days->pluck('absent')->all(), 'backgroundColor' => '#ef4444'],
+                ],
+            ];
+        }
 
         $todayClasses = $canSchedule ? $report->todaySessions($teacherId) : collect();
         $dueInstallments = $canFinance ? $report->dueInstallments(8) : collect();
@@ -111,9 +146,7 @@ class extends Component {
         return view('pages.dashboard.index', compact(
             'counts',
             'cards',
-            'enrollments',
-            'income',
-            'week',
+            'charts',
             'todayClasses',
             'dueInstallments',
             'newAbsences',
@@ -124,40 +157,5 @@ class extends Component {
         ));
     }
 
-    /**
-     * درصدِ بلندیِ هر ستون نسبت به بلندترین ستون — ارتفاع میلهٔ نمودار.
-     *
-     * ماهِ خالی صفر می‌ماند و حذف نمی‌شود: نموداری که ماه‌های بی‌فعالیت را
-     * جا می‌اندازد فاصلهٔ زمانی را پنهان می‌کند و «رشد» را بزرگ‌تر نشان می‌دهد.
-     *
-     * @param  Collection<int, array>  $rows
-     * @return Collection<int, array>
-     */
-    private function bars(Collection $rows, string $key): Collection
-    {
-        $max = max(1, (int) $rows->max($key));
-
-        return $rows->map(fn (array $row) => $row + [
-            'percent' => $row[$key] > 0 ? max(1, (int) round($row[$key] / $max * 100)) : 0,
-        ]);
-    }
-
-    /**
-     * میله‌های هفته: بلندی از مجموع روز، و تقسیم داخلِ میله از نسبت حاضرها.
-     *
-     * @param  Collection<int, array>  $days
-     * @return Collection<int, array>
-     */
-    private function weekBars(Collection $days): Collection
-    {
-        $max = max(1, (int) $days->max('total'));
-
-        return $days->map(fn (array $day) => $day + [
-            'percent' => $day['total'] > 0 ? max(1, (int) round($day['total'] / $max * 100)) : 0,
-            'presentPercent' => $day['total'] > 0
-                ? (int) round($day['present'] * 100 / $day['total'])
-                : 0,
-        ]);
-    }
 }
 ?>

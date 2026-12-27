@@ -15,6 +15,7 @@
 | [بخش ۶: گزارش‌ها و خروجی‌ها](sections/06-reports-and-exports.md) | مانده، آموزشی، سود و زیان، Excel/CSV/PDF و مجوزها |
 | [بخش ۷: تنظیمات، تقویم رسمی و دسترسی](sections/07-settings-calendar-and-access.md) | تنظیمات، سال/ترم، تعطیلات، نقش‌ها، پشتیبان |
 | [بخش ۸: دادهٔ نمونه، تست و CI](sections/08-seeders-and-data.md) | seederها، فابریک‌ها، دروازه‌ها و روند issue |
+| [بخش ۹: داشبورد](sections/09-dashboard.md) | کارت‌ها، نمودارهای Chart.js، کارهای امروز/اعلان‌ها |
 
 مستندهای عمومی:
 

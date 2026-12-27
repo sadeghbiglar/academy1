@@ -12,6 +12,10 @@
             <h1 class="card-title text-xl">🎓 ورود به سامانه</h1>
             <p class="text-sm opacity-70 mb-4">آموزشگاه خصوصی</p>
 
+            @if (session('status'))
+                <div class="alert alert-success text-sm">{{ session('status') }}</div>
+            @endif
+
             <form method="POST" action="{{ route('login.store') }}" class="space-y-3">
                 @csrf
 
@@ -38,6 +42,10 @@
 
                 <button type="submit" class="btn btn-primary w-full">ورود</button>
             </form>
+
+            <a href="{{ route('password.request') }}" class="link link-hover text-sm text-center mt-2">
+                رمز عبور را فراموش کرده‌اید؟
+            </a>
         </div>
     </div>
 </body>

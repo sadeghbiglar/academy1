@@ -273,7 +273,7 @@ class extends Component
             'role' => ['required', 'in:'.$roles],
             'student_id' => ['nullable', 'integer', 'exists:students,id', 'required_if:role,'.Role::Student->value],
             'is_active' => ['boolean'],
-            'password' => ['nullable', 'string', 'min:8'],
+            'password' => ['nullable', 'string', new \App\Rules\StrongPassword],
         ];
     }
 

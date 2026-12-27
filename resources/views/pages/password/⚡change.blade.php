@@ -28,7 +28,7 @@ new class extends Component
                     $fail('رمز فعلی نادرست است.');
                 }
             }],
-            'new_password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+            'new_password' => ['required', 'string', new \App\Rules\StrongPassword, 'confirmed', 'different:current_password'],
         ], [
             'new_password.required' => 'رمز جدید را وارد کنید.',
             'new_password.min' => 'رمز جدید باید حداقل ۸ کاراکتر باشد.',

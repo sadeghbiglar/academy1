@@ -51,6 +51,23 @@
 `activity_logs` با IP و مقدار قبل/بعد هر تغییر حساس را نگه می‌دارد
 (`ActivityLogTest`).
 
+## بازیابی رمز عبور و سیاست ورود (#82)
+- جدول `password_reset_tokens` (در migration اولیهٔ `users`) + جریان
+  `Password::sendResetLink` / `Password::reset` با توکن هش‌شده و یک‌بارمصرف.
+- مسیرها (گروه `guest`): `GET/POST /forgot-password` (`password.request`،
+  `password.email`) و `GET /reset-password/{token}` (`password.reset`) و
+  `POST /reset-password` (`password.update`).
+- `App\Notifications\ResetPasswordNotification` با متن فارسی و لینک
+  `password.reset`؛ مدت اعتبار `auth.passwords.users.expire` = ۶۰ دقیقه.
+  پاسخ درخواست برای ایمیل موجود و ناموجود یکسان است (عدم افشای ایمیل‌ها) و
+  درخواست پیاپی با پیام فارسی throttle می‌شود.
+- `App\Rules\StrongPassword`: حداقل ۸ کاراکتر و ترکیب حرف و رقم — در ایجاد/ویرایش
+  کاربر (`/users`)، تغییر رمز موقت (`/password/change`) و بازنشانی اعمال است.
+- محدودیت تلاش ورود (از قبل): ۵ تلاش ناموفق برای هر `email|ip`، پنجرهٔ ۳۰۰ ثانیه
+  با پیام فارسیِ باقی‌ماندهٔ زمان.
+- پس از بازنشانی، `must_change_password` صفرو `remember_token` تازه می‌شود؛
+  تست‌ها: `tests/Feature/PasswordResetTest.php`.
+
 ## نقش «کارمند» (#87)
 - `Role::Staff = 'staff'` با برچسب «کارمند»: بخش‌های `dashboard`، `students`،
   `courses`، `enrollments`، `finance`، `profile`.

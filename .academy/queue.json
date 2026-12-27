@@ -14,6 +14,7 @@
     "one_issue_per_commit": true
   },
   "done": [
+    82,
     92,
     87,
     86,
@@ -116,11 +117,6 @@
       "issue": 81,
       "title": "صفحهٔ مدیریت هزینه‌ها و تخفیف‌ها",
       "why": "مدل و تست هست ولی هیچ UI برای ثبت/ویرایش/حذف Expense و Discount نیست"
-    },
-    {
-      "issue": 82,
-      "title": "بازیابی رمز عبور و سیاست امنیتی ورود",
-      "why": "فقط login/logout هست؛ نه بازنشانی رمز، نه rate limiting و نه policy رمز"
     },
     {
       "issue": 83,

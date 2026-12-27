@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Models\Student;
 use App\Models\User;
 use App\Support\TempPassword;
 use Illuminate\Validation\Rule;
@@ -46,6 +47,8 @@ class extends Component
     public string $mobile = '';
 
     public string $role = Role::Reception->value;
+
+    public ?int $student_id = null;
 
     public bool $is_active = true;
 
@@ -103,6 +106,21 @@ class extends Component
             ->all();
     }
 
+    /** پرونده‌های دانش‌آموزی برای اتصال حسابِ نقش «دانش‌آموز». */
+    #[Computed]
+    public function studentOptions(): array
+    {
+        return Student::query()
+            ->orderBy('id')
+            ->limit(200)
+            ->get()
+            ->map(fn (Student $student) => [
+                'id' => $student->id,
+                'name' => $student->full_name.' — #'.to_persian_digits($student->id),
+            ])
+            ->all();
+    }
+
     public function openCreate(): void
     {
         abort_unless(auth()->user()?->canSee(\App\Enums\Section::Users), 403);
@@ -133,6 +151,7 @@ class extends Component
         $this->email = $user->email;
         $this->mobile = $user->mobile ?? '';
         $this->role = $user->role?->value ?? Role::Reception->value;
+        $this->student_id = $user->student_id;
         $this->is_active = (bool) $user->is_active;
         $this->password = '';
 
@@ -148,6 +167,11 @@ class extends Component
         $this->email = trim($this->email);
 
         $data = $this->validate($this->rules());
+
+        if ($data['role'] !== Role::Student->value) {
+            $data['student_id'] = null;
+        }
+
         $actor = auth()->user();
         $chosenRole = Role::tryFrom($data['role']);
 
@@ -247,6 +271,7 @@ class extends Component
             'email' => ['required', 'email', 'max:120', Rule::unique('users', 'email')->ignore($ignore)],
             'mobile' => ['nullable', 'regex:/^09\d{9}$/'],
             'role' => ['required', 'in:'.$roles],
+            'student_id' => ['nullable', 'integer', 'exists:students,id', 'required_if:role,'.Role::Student->value],
             'is_active' => ['boolean'],
             'password' => ['nullable', 'string', 'min:8'],
         ];
@@ -255,7 +280,7 @@ class extends Component
     private function resetForm(): void
     {
         $this->reset([
-            'name', 'first_name', 'last_name', 'email', 'mobile', 'password',
+            'name', 'first_name', 'last_name', 'email', 'mobile', 'password', 'student_id',
         ]);
 
         $this->editingUserId = null;
@@ -505,6 +530,12 @@ class extends Component
             <x-input label="موبایل" wire:model="mobile" error="mobile" placeholder="۰۹۱۲۳۴۵۶۷۸۹" />
             <x-select label="نقش" wire:model="role" :options="$this->roleOptions()"
                 option-value="id" option-label="name" error="role" />
+
+            @if ($role === Role::Student->value)
+                <x-select label="پروندهٔ دانش‌آموز" wire:model="student_id"
+                    :options="$this->studentOptions()" option-value="id" option-label="name"
+                    error="student_id" placeholder="یک پرونده انتخاب کنید" />
+            @endif
             <x-checkbox label="حساب فعال" wire:model="is_active" />
         </div>
 

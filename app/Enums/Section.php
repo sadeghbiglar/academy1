@@ -19,6 +19,7 @@ enum Section: string
     case Subjects = 'subjects';
     case Courses = 'courses';
     case MyCourses = 'my_courses';   // «کلاس‌های من» — ویوی دبیر، نه ویوی مدیر
+    case MyPortal = 'my_portal';     // «پرتال من» — ویوی دانش‌آموز
     case Enrollments = 'enrollments';
     case Schedule = 'schedule';
     case Attendance = 'attendance';
@@ -39,6 +40,7 @@ enum Section: string
             self::Subjects => 'دروس',
             self::Courses => 'دوره‌ها',
             self::MyCourses => 'کلاس‌های من',
+            self::MyPortal => 'پرتال من',
             self::Enrollments => 'ثبت‌نام',
             self::Schedule => 'زمان‌بندی',
             self::Attendance => 'حضور و غیاب',
@@ -61,6 +63,7 @@ enum Section: string
             self::Subjects => '📚',
             self::Courses => '📖',
             self::MyCourses => '🗂️',
+            self::MyPortal => '🎓',
             self::Enrollments => '✍️',
             self::Schedule => '🗓️',
             self::Attendance => '✅',
@@ -79,6 +82,7 @@ enum Section: string
     {
         return match ($this) {
             self::Dashboard => 'dashboard',
+            self::MyPortal => 'portal.index',
             self::Students => 'students.index',
             self::Finance => 'finance.index',
             self::Teachers => 'teachers.index',
@@ -107,6 +111,7 @@ enum Section: string
     {
         return [
             self::Dashboard,
+            self::MyPortal,
             self::Students,
             self::Teachers,
             self::Subjects,

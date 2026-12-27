@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\Role;
+use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -57,6 +58,16 @@ class UserFactory extends Factory
         return $this->state(fn () => [
             'role' => Role::Teacher,
             'teacher_id' => Teacher::factory(),
+        ]);
+    }
+
+    /** کاربر دانش‌آموز — حتماً به یک پروندهٔ دانش‌آموزی وصل است. */
+    public function student(?Student $student = null): static
+    {
+        return $this->state(fn () => [
+            'role' => Role::Student,
+            'student_id' => $student?->id ?? Student::factory(),
+            'teacher_id' => null,
         ]);
     }
 

@@ -17,6 +17,7 @@ enum Role: string
     case Finance = 'finance';      // امور مالی: فاکتور، پرداخت، گزارش مالی
     case Teacher = 'teacher';      // دبیر: کلاس‌های خودش، حضور، نمره
     case Reception = 'reception';  // پذیرش: ثبت‌نام، تماس، فاکتور اولیه
+    case Student = 'student';      // دانش‌آموز: فقط پروندهٔ خودش
 
     public function label(): string
     {
@@ -27,6 +28,7 @@ enum Role: string
             self::Finance => 'امور مالی',
             self::Teacher => 'دبیر',
             self::Reception => 'پذیرش',
+            self::Student => 'دانش‌آموز',
         };
     }
 
@@ -58,6 +60,10 @@ enum Role: string
             // پذیرش: ثبت‌نام و فاکتور اولیه
             self::Reception => [
                 Section::Dashboard, Section::Students, Section::Enrollments, Section::Finance, Section::Profile,
+            ],
+            // دانش‌آموز: فقط پرتال شخصی و پروفایل، نه هیچ فهرست مدیریتی
+            self::Student => [
+                Section::Dashboard, Section::MyPortal, Section::Profile,
             ],
         };
     }

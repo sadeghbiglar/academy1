@@ -15,7 +15,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password', 'role', 'first_name', 'last_name', 'mobile', 'is_active', 'teacher_id', 'avatar_path'])]
+#[Fillable(['name', 'email', 'password', 'role', 'first_name', 'last_name', 'mobile', 'is_active', 'teacher_id', 'student_id', 'avatar_path'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -27,9 +27,19 @@ class User extends Authenticatable
         return $this->belongsTo(Teacher::class);
     }
 
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
     public function isTeacher(): bool
     {
         return $this->role === Role::Teacher;
+    }
+
+    public function isStudent(): bool
+    {
+        return $this->role === Role::Student;
     }
 
     public function canSee(string|Section $section): bool

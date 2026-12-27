@@ -39,6 +39,11 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
 
     Route::livewire('/dashboard', 'pages::dashboard.index')->name('dashboard');
 
+    // پرتال دانش‌آموز: فقط نقش student؛ تمام داده از student_idِ حسابِ ورود می‌آید
+    Route::livewire('/portal', 'pages::portal.index')
+        ->middleware('role:student')
+        ->name('portal.index');
+
     // دانش‌آموزان: مدیر، معاون، پذیرش، و امور مالی که فقط وضعیت بدهی را می‌بیند
     Route::livewire('/students', 'pages::students.index')
         ->middleware('role:admin,deputy,finance,reception')

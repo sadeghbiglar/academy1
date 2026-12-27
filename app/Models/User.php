@@ -44,7 +44,9 @@ class User extends Authenticatable
 
     public function canSee(string|Section $section): bool
     {
-        return $this->is_admin || ($this->role?->canSee($section) ?? false);
+        // نقش مدیر/سوپر ادمین در Role::sections() همهٔ بخش‌ها به‌جز پرتال
+        // شخصی دانش‌آموز را دارد؛ برای همین به is_admin نیاز نیست
+        return $this->role?->canSee($section) ?? false;
     }
 
     public function hasRole(Role|string ...$roles): bool

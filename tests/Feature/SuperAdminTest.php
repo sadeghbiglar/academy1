@@ -35,7 +35,8 @@ class SuperAdminTest extends TestCase
     {
         $super = $this->superAdmin();
 
-        $this->assertSame(Section::cases(), $super->role->sections());
+        $this->assertSame(Role::Admin->sections(), $super->role->sections());
+        $this->assertNotContains(Section::MyPortal, $super->role->sections());
         $this->assertTrue($super->isSuperAdmin());
         $this->assertTrue($super->is_admin);
 

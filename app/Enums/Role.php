@@ -42,7 +42,11 @@ enum Role: string
     public function sections(): array
     {
         return match ($this) {
-            self::SuperAdmin, self::Admin => Section::cases(),
+            // همه بخش‌ها به‌جز پرتال شخصی دانش‌آموز که فقط مال خودِ دانش‌آموز است
+            self::SuperAdmin, self::Admin => array_values(array_filter(
+                Section::cases(),
+                fn (Section $section) => $section !== Section::MyPortal,
+            )),
             // معاون آموزشی به پول دسترسی ندارد و کاربران را هم نمی‌سازد
             self::Deputy => [
                 Section::Dashboard, Section::Students, Section::Teachers, Section::Subjects,

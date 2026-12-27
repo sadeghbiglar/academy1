@@ -3,7 +3,13 @@
 @section('title', 'مالی و فاکتورها')
 
 <div>
-    <h1 class="text-2xl font-bold mb-4">مالی و فاکتورها</h1>
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h1 class="text-2xl font-bold">مالی و فاکتورها</h1>
+        <div class="flex gap-2">
+            <a href="{{ route('expenses.index') }}" class="btn btn-sm btn-ghost">هزینه‌ها</a>
+            <a href="{{ route('discounts.index') }}" class="btn btn-sm btn-ghost">تخفیف‌ها</a>
+        </div>
+    </div>
 
     {{-- خلاصه --}}
     <div class="stats stats-vertical sm:stats-horizontal shadow mb-6">

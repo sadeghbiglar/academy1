@@ -128,6 +128,15 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->middleware('role:admin,finance,staff,reception')
         ->name('finance.receipt.print');
 
+    // هزینه‌ها و تخفیف‌ها (شماره 81): صفحهٔ مدیریت مالی؛ فقط مدیر و امور مالی
+    Route::livewire('/finance/expenses', 'pages::expenses.index')
+        ->middleware('role:admin,finance')
+        ->name('expenses.index');
+
+    Route::livewire('/finance/discounts', 'pages::discounts.index')
+        ->middleware('role:admin,finance')
+        ->name('discounts.index');
+
     // گزارش وصولی و بدهکاران: همان نقش‌های مالی
     Route::get('/reports/balances', [ReportController::class, 'balances'])
         ->middleware('role:admin,finance,staff,reception')

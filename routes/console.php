@@ -18,3 +18,15 @@ Artisan::command('inspire', function () {
 Schedule::command('academy:backup')
     ->dailyAt('01:30')
     ->onOneServer();
+
+/*
+|| صدور خودکار شهریه (شماره 83)
+||
+|| روزانه ساعت ۰۸:۰۰؛ withoutOverlapping جلوی اجرای هم‌زمان دو پروسه را می‌گیرد اجرای طولانی‌تر از یک
+|| روز دو بار هم‌زمان نرود و onOneServer تک‌اجرایی روی چند سرور را تضمین می‌کند.
+|| تکرارپذیری واقعی البته از کلید billing_period و ایندکس یکتا می‌آید.
+*/
+Schedule::command('academy:issue-tuition')
+    ->dailyAt('08:00')
+    ->withoutOverlapping()
+    ->onOneServer();

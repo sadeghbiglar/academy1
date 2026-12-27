@@ -13,12 +13,18 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 class ValidJalaliDate implements ValidationRule
 {
-    public function validate(string $attribute, mixed $value, Closure $fail): void
+    /** آیا ورودی یک تاریخ شمسی معتبر در بازهٔ ۱۳۰۰–۱۴۹۹ است؟ */
+    public static function passes(mixed $value): bool
     {
         $normalized = normalize_jalali_input((string) $value);
 
-        if (! preg_match('#^(1[34]\d{2})/(\d{1,2})/(\d{1,2})$#', $normalized)
-            || ! is_valid_jalali_date($normalized)) {
+        return (bool) preg_match('#^(1[34]\d{2})/(\d{1,2})/(\d{1,2})$#', $normalized)
+            && is_valid_jalali_date($normalized);
+    }
+
+    public function validate(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! self::passes($value)) {
             $fail('تاریخ باید شمسی معتبر باشد؛ مثل ۱۴۰۵/۰۷/۰۱.');
         }
     }

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\BillingCycle;
 use App\Enums\CourseStatus;
 use App\Models\Course;
 use App\Models\Subject;
@@ -44,6 +45,15 @@ class CourseFactory extends Factory
             'status' => CourseStatus::Open,
             'starts_at' => fake()->dateTimeBetween('-2 months', '+3 months'),
         ];
+    }
+
+    /** دوره با صدور خودکار شهریه به الگوی داده‌شده. */
+    public function billing(BillingCycle $cycle, int $installments = 1): static
+    {
+        return $this->state(fn () => [
+            'billing_cycle' => $cycle,
+            'billing_installments' => max(1, $installments),
+        ]);
     }
 
     public function status(CourseStatus $status): static

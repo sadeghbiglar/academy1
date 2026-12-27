@@ -360,6 +360,15 @@
             <div class="grid gap-3 md:grid-cols-2">
                 <x-input label="شهریهٔ پایه (تومان)" type="number" wire:model="new_base_fee"
                          hint="۰ یعنی رایگان" error="new_base_fee" />
+            </div>
+
+            <div class="grid gap-3 md:grid-cols-2">
+                <x-select label="صدور خودکار شهریه" wire:model="new_billing_cycle"
+                    :options="$billingCycleOptions" option-value="id" option-label="name"
+                    error="new_billing_cycle" placeholder="دستی (بدون صدور خودکار)" />
+                <x-input label="تعداد دفعات / دوره‌ها" type="number" wire:model="new_billing_installments"
+                    hint="ماهانه: تعداد ماه، جلسه‌ای: تعداد جلسه، یک‌بار: تعداد اقساط"
+                    error="new_billing_installments" />
 
                 <livewire:jalali-date-picker
                     wire:model.live="new_starts_at"
@@ -409,6 +418,15 @@
             <div class="grid gap-3 md:grid-cols-2">
                 <x-input label="شهریهٔ پایه (تومان)" type="number" wire:model="new_base_fee"
                          hint="۰ یعنی رایگان" error="new_base_fee" />
+            </div>
+
+            <div class="grid gap-3 md:grid-cols-2">
+                <x-select label="صدور خودکار شهریه" wire:model="new_billing_cycle"
+                    :options="$billingCycleOptions" option-value="id" option-label="name"
+                    error="new_billing_cycle" placeholder="دستی (بدون صدور خودکار)" />
+                <x-input label="تعداد دفعات / دوره‌ها" type="number" wire:model="new_billing_installments"
+                    hint="ماهانه: تعداد ماه، جلسه‌ای: تعداد جلسه، یک‌بار: تعداد اقساط"
+                    error="new_billing_installments" />
 
                 <livewire:jalali-date-picker
                     wire:model.live="new_starts_at"

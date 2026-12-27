@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BillingCycle;
 use App\Enums\CourseStatus;
 use App\Enums\EnrollmentStatus;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,6 +31,8 @@ class Course extends Model
         'session_count',
         'session_duration',
         'base_fee',
+        'billing_cycle',
+        'billing_installments',
         'status',
         'starts_at',
         'description',
@@ -53,7 +56,20 @@ class Course extends Model
             'session_count' => 'integer',
             'session_duration' => 'integer',
             'base_fee' => 'integer',
+            'billing_cycle' => BillingCycle::class,
+            'billing_installments' => 'integer',
         ];
+    }
+
+    /** تعداد دوره‌های شهریه‌ای که مبلغ کل دوره روی آن‌ها تقسیم می‌شود. */
+    public function billingPeriods(): int
+    {
+        return max(1, (int) ($this->billing_installments ?? 1));
+    }
+
+    public function billingLabel(): string
+    {
+        return $this->billing_cycle?->label() ?? 'دستی';
     }
 
     public function subject(): BelongsTo

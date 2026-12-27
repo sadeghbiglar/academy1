@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\BillingCycle;
 use App\Enums\CourseStatus;
 use App\Enums\EnrollmentStatus;
 use App\Models\Course;
@@ -37,6 +38,11 @@ class extends Component {
     public string $new_session_count = '';
     public string $new_session_duration = '';
     public string $new_base_fee = '';
+
+    /** صدور خودکار شهریه (شماره 83): خالی یعنی فاکتور دستی. */
+    public string $new_billing_cycle = '';
+
+    public string $new_billing_installments = '1';
 
     /** تاریخ شروع: مقدار این property همیشه میلادی ISO است. */
     public string $new_starts_at = '';
@@ -80,6 +86,8 @@ class extends Component {
                 'new_session_count' => ['required', 'integer', 'min:0', 'max:500'],
                 'new_session_duration' => ['required', 'integer', 'min:15', 'max:480'],
                 'new_base_fee' => ['required', 'integer', 'min:0'],
+                'new_billing_cycle' => ['nullable', 'in:'.implode(',', array_column(BillingCycle::options(), 'id'))],
+                'new_billing_installments' => ['required', 'integer', 'min:1', 'max:60'],
                 'new_starts_at' => ['nullable', 'date_format:Y-m-d'],
             ],
             [],
@@ -92,6 +100,8 @@ class extends Component {
                 'new_session_count' => 'تعداد جلسات',
                 'new_session_duration' => 'مدت هر جلسه',
                 'new_base_fee' => 'شهریه',
+                'new_billing_cycle' => 'الگوی شهریه',
+                'new_billing_installments' => 'تعداد دفعات',
                 'new_starts_at' => 'تاریخ شروع',
             ],
         );
@@ -108,6 +118,8 @@ class extends Component {
             'session_count' => (int) $this->new_session_count,
             'session_duration' => (int) $this->new_session_duration,
             'base_fee' => (int) $this->new_base_fee,
+            'billing_cycle' => $this->new_billing_cycle === '' ? null : $this->new_billing_cycle,
+            'billing_installments' => (int) $this->new_billing_installments,
 
             'starts_at' => $this->new_starts_at === '' ? null : $this->new_starts_at,
             'status' => CourseStatus::Open,
@@ -125,7 +137,7 @@ class extends Component {
         $this->reset([
             'new_title', 'new_code', 'new_subject_id', 'new_teacher_id',
             'new_capacity', 'new_session_count', 'new_session_duration',
-            'new_base_fee', 'new_starts_at',
+            'new_base_fee', 'new_starts_at', 'new_billing_cycle', 'new_billing_installments',
         ]);
     }
 
@@ -241,6 +253,8 @@ class extends Component {
         $this->new_session_count = (string) $course->session_count;
         $this->new_session_duration = (string) $course->session_duration;
         $this->new_base_fee = (string) $course->base_fee;
+        $this->new_billing_cycle = $course->billing_cycle?->value ?? '';
+        $this->new_billing_installments = (string) $course->billingPeriods();
 
         // میلادی ISO؛ خود JalaliDatePicker نمایش شمسی را از این می‌سازد
         $this->new_starts_at = $course->starts_at?->format('Y-m-d') ?? '';
@@ -268,6 +282,8 @@ class extends Component {
                 'new_session_count' => ['required', 'integer', 'min:0', 'max:500'],
                 'new_session_duration' => ['required', 'integer', 'min:15', 'max:480'],
                 'new_base_fee' => ['required', 'integer', 'min:0'],
+                'new_billing_cycle' => ['nullable', 'in:'.implode(',', array_column(BillingCycle::options(), 'id'))],
+                'new_billing_installments' => ['required', 'integer', 'min:1', 'max:60'],
                 'new_starts_at' => ['nullable', 'date_format:Y-m-d'],
             ],
             [],
@@ -280,6 +296,8 @@ class extends Component {
                 'new_session_count' => 'تعداد جلسات',
                 'new_session_duration' => 'مدت هر جلسه',
                 'new_base_fee' => 'شهریه',
+                'new_billing_cycle' => 'الگوی شهریه',
+                'new_billing_installments' => 'تعداد دفعات',
                 'new_starts_at' => 'تاریخ شروع',
             ],
         );
@@ -293,6 +311,8 @@ class extends Component {
             'session_count' => (int) $this->new_session_count,
             'session_duration' => (int) $this->new_session_duration,
             'base_fee' => (int) $this->new_base_fee,
+            'billing_cycle' => $this->new_billing_cycle === '' ? null : $this->new_billing_cycle,
+            'billing_installments' => (int) $this->new_billing_installments,
             'starts_at' => $this->new_starts_at === '' ? null : $this->new_starts_at,
         ]);
 
@@ -388,6 +408,7 @@ class extends Component {
     {
         return view('pages.courses.index', [
             'statusOptions' => CourseStatus::options(),
+            'billingCycleOptions' => BillingCycle::options(),
         ]);
     }
 }

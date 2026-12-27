@@ -27,6 +27,7 @@ class Invoice extends Model
         'number',
         'student_id',
         'course_id',
+        'billing_period',
         'status',
         'amount',
         'discount_amount',
@@ -157,6 +158,7 @@ class Invoice extends Model
         ?int $discountValue = null,
         ?string $dueAt = null,
         ?string $notes = null,
+        ?string $billingPeriod = null,
     ): self {
         if ($amount < 0) {
             throw ValidationException::withMessages([
@@ -179,6 +181,7 @@ class Invoice extends Model
             'notes' => $notes,
             'issued_at' => now()->toDateString(),
             'due_at' => $dueAt,
+            'billing_period' => $billingPeriod,
         ]);
     }
 

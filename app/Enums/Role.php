@@ -16,6 +16,7 @@ enum Role: string
     case Deputy = 'deputy';        // معاون آموزشی: دانش‌آموز، استاد، دوره، نمره
     case Finance = 'finance';      // امور مالی: فاکتور، پرداخت، گزارش مالی
     case Teacher = 'teacher';      // دبیر: کلاس‌های خودش، حضور، نمره
+    case Staff = 'staff';          // کارمند: امور دفتری و پذیرش دانش‌آموز
     case Reception = 'reception';  // پذیرش: ثبت‌نام، تماس، فاکتور اولیه
     case Student = 'student';      // دانش‌آموز: فقط پروندهٔ خودش
 
@@ -27,6 +28,7 @@ enum Role: string
             self::Deputy => 'معاون آموزشی',
             self::Finance => 'امور مالی',
             self::Teacher => 'دبیر',
+            self::Staff => 'کارمند',
             self::Reception => 'پذیرش',
             self::Student => 'دانش‌آموز',
         };
@@ -60,6 +62,11 @@ enum Role: string
             // دبیر: کلاس‌های خودش و نمره همان‌ها. نه لیست اساتید، نه حقوق، نه ثبت‌نام
             self::Teacher => [
                 Section::Dashboard, Section::MyCourses, Section::Schedule, Section::Attendance, Section::Grades, Section::Profile,
+            ],
+            // کارمند: امور دفتری — پروندهٔ دانش‌آموزان، ثبت‌نام، دوره‌ها و مالی اولیه
+            self::Staff => [
+                Section::Dashboard, Section::Students, Section::Courses,
+                Section::Enrollments, Section::Finance, Section::Profile,
             ],
             // پذیرش: ثبت‌نام و فاکتور اولیه
             self::Reception => [

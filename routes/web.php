@@ -46,13 +46,13 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
 
     // دانش‌آموزان: مدیر، معاون، پذیرش، و امور مالی که فقط وضعیت بدهی را می‌بیند
     Route::livewire('/students', 'pages::students.index')
-        ->middleware('role:admin,deputy,finance,reception')
+        ->middleware('role:admin,deputy,finance,staff,reception')
         ->name('students.index');
 
     // پروندهٔ یک دانش‌آموز. نقش‌ها مثل فهرست‌اند و خود صفحه بخش‌هایی را که
     // آن نقش اجازه ندارد (نمره برای امور مالی) پنهان می‌کند.
     Route::livewire('/students/{student}', 'pages::students.show')
-        ->middleware('role:admin,deputy,finance,reception')
+        ->middleware('role:admin,deputy,finance,staff,reception')
         ->name('students.show');
 
     // کارنامهٔ رسمی چاپی؛ بدون layout پنل، مثل چاپ فاکتور و فیش حقوقی.
@@ -65,7 +65,7 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
     // دوره‌ها: مدیر، معاون (ثبت‌نام و ارزیابی)، پذیرش (ثبت‌نام و فاکتور) و
     // دبیر برای «کلاس‌های خودش». امور مالی دوره را می‌بیند ولی ویرایشش نه.
     Route::livewire('/courses', 'pages::courses.index')
-        ->middleware('role:admin,deputy,reception,teacher')
+        ->middleware('role:admin,deputy,staff,reception,teacher')
         ->name('courses.index');
 
     // کارنامهٔ نهایی دوره: همان نقش‌های بخش نمرات. امور مالی و پذیرش دوره را
@@ -97,29 +97,29 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
     // مالی و فاکتور. مدیر، امور مالی و پذیرش — پذیرش فاکتور اولیه را می‌سازد.
     // دبیر و معاون به پول دسترسی ندارند.
     Route::get('/finance/invoices', [FinanceController::class, 'index'])
-        ->middleware('role:admin,finance,reception')
+        ->middleware('role:admin,finance,staff,reception')
         ->name('finance.index');
 
     Route::get('/finance/invoices/{invoice}', [FinanceController::class, 'show'])
-        ->middleware('role:admin,finance,reception')
+        ->middleware('role:admin,finance,staff,reception')
         ->name('finance.show');
 
     Route::post('/finance/invoices/{invoice}/payments', [FinanceController::class, 'store'])
-        ->middleware('role:admin,finance,reception')
+        ->middleware('role:admin,finance,staff,reception')
         ->name('finance.payments.store');
 
     // چاپ: view جدا بدون layout پنل، چون منو و سایهٔ پنل روی کاغذ می‌افتند
     Route::get('/finance/invoices/{invoice}/print', [FinanceController::class, 'printInvoice'])
-        ->middleware('role:admin,finance,reception')
+        ->middleware('role:admin,finance,staff,reception')
         ->name('finance.invoice.print');
 
     Route::get('/finance/payments/{payment}/receipt', [FinanceController::class, 'printReceipt'])
-        ->middleware('role:admin,finance,reception')
+        ->middleware('role:admin,finance,staff,reception')
         ->name('finance.receipt.print');
 
     // گزارش وصولی و بدهکاران: همان نقش‌های مالی
     Route::get('/reports/balances', [ReportController::class, 'balances'])
-        ->middleware('role:admin,finance,reception')
+        ->middleware('role:admin,finance,staff,reception')
         ->name('reports.balances');
 
     // گزارش‌های آموزشی: مدیر، معاون و دبیر. امور مالی نمره نمی‌بیند.
@@ -155,7 +155,7 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
     // خروجی گزارش‌ها (Excel/PDF): مجوزِ هر کدام همان مجوزِ صفحهٔ خودِ گزارش
     // است. یک آدرسِ مستقیم نباید بتواند چیزی را بدهد که صفحه‌اش پنهان است.
     Route::get('/reports/balances/export', [ExportController::class, 'balances'])
-        ->middleware('role:admin,finance,reception')
+        ->middleware('role:admin,finance,staff,reception')
         ->name('reports.balances.export');
 
     Route::get('/reports/academic/export', [ExportController::class, 'academic'])

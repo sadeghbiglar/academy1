@@ -51,6 +51,15 @@
 `activity_logs` با IP و مقدار قبل/بعد هر تغییر حساس را نگه می‌دارد
 (`ActivityLogTest`).
 
+## نقش «کارمند» (#87)
+- `Role::Staff = 'staff'` با برچسب «کارمند»: بخش‌های `dashboard`، `students`،
+  `courses`، `enrollments`، `finance`، `profile`.
+- در `routes/web.php` کنار `reception` در مسیرهای دانش‌آموزان، دوره‌ها،
+  ثبت‌نام‌ها و مالی/فاکتورها/گزارش وصولی مجاز است؛ به نمره، حضور، اساتید،
+  گزارش‌های مدیریتی، تنظیمات و کاربران دسترسی ندارد (۴۰۳).
+- `database/factories/UserFactory` با `role(Role::Staff)` پشتیبانی می‌شود؛
+  تست‌ها در `tests/Feature/StaffRoleTest.php`.
+
 ## سوپر ادمین و مرز اختیارات مدیران (#85)
 - `Role::SuperAdmin` (برچسب «سوپر ادمین») بالاتر از `Admin` است: همهٔ بخش‌ها را
   می‌بیند و از `EnsureUserHasRole` در همهٔ مسیرهای `role:...` عبور می‌کند.

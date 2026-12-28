@@ -79,6 +79,12 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->middleware('role:admin,deputy,staff,reception,teacher')
         ->name('courses.index');
 
+    // سرفصل و منابع دوره (شماره 69). مشاهده برای همان نقش‌های صفحهٔ دوره‌ها؛
+    // ویرایش در خود کامپوننت فقط برای مدیر/معاون و دبیرِ خودِ دوره مجاز است.
+    Route::livewire('/courses/{course}/curriculum', 'pages::courses.curriculum.index')
+        ->middleware('role:admin,deputy,staff,reception,teacher')
+        ->name('courses.curriculum');
+
     // کارنامهٔ نهایی دوره: همان نقش‌های بخش نمرات. امور مالی و پذیرش دوره را
     // می‌بینند ولی نمرهٔ دانش‌آموزان کار آن‌ها نیست، پس سندی که همهٔ نمرات
     // یک کلاس را چاپ می‌کند را هم نمی‌گیرند.

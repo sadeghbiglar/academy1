@@ -16,7 +16,7 @@
 | ۲. اطلاعات پایه | ✅ | اطلاعات آموزشگاه در `settings`، بازهٔ واقعی سال/ترم در جدول `academic_terms` (#66) و **تعطیلات رسمی** در جدول `holidays` با نمایش در تقویم ماه (#65) |
 | ۳. دانش‌آموزان | ✅ | `students` + `student_profiles` + `guardians` + `documents` + `disciplines`؛ کد ملی با قاعدهٔ الگوریتمی `IranianNationalCode`؛ کارنامهٔ چاپی (`TranscriptTest`) |
 | ۴. اساتید | ⚠️ | پرونده، تخصص و سوابق (`teacher_profiles`/`teacher_subjects`/`teacher_experiences`)، حقوق با اضافه‌کار و کسوراتِ بیمه/مالیات (`payrolls`) ✅ — **حضور و غیاب اساتید** و **ارزیابی عملکرد** ندارند ❌ |
-| ۵. دروس و دوره‌ها | ⚠️ | `subjects`، `courses` (ظرفیت، شهریهٔ پایه، وضعیت)، `class_sessions` ✅ — **محتوا و سرفصل** جدولی ندارد ❌ |
+| ۵. دروس و دوره‌ها | ✅ | `subjects`، `courses` (ظرفیت، شهریهٔ پایه، وضعیت، الگوی شهریه)، `class_sessions`، `course_chapters` + `course_resources` (سرفصل/منابع با صفحهٔ `courses.curriculum`، #69) |
 | ۶. ثبت‌نام و انتخاب واحد | ✅ | `course_enrollments` با لیست انتظار (`EnrollmentTest`)، واجدیت پایه (`EnrollmentEligibility`)، شهریهٔ نهاییِ تخفیف‌خورده (`CourseEnrollment`) |
 | ۷. زمان‌بندی کلاس‌ها | ⚠️ | تقویم هفتگی شمسی و تعارض‌یابی سخت‌گیرانه (`ScheduleCalendarTest`, `ConflictDetectorTest`) ✅ — کلاس جبرانی/تغییر مکان/رزرو اتاق ندارد ❌ |
 | ۸. حضور و غیاب | ✅ | `attendances` با چهار وضعیت، آستانهٔ هشدار (`AttendanceThreshold`) و درصد حضور (`AttendanceTest`, `AttendanceSheetTest`) |

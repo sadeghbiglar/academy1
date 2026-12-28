@@ -72,6 +72,17 @@ class Course extends Model
         return $this->billing_cycle?->label() ?? 'دستی';
     }
 
+    public function chapters(): HasMany
+    {
+        return $this->hasMany(CourseChapter::class)->orderBy('position')->orderBy('id');
+    }
+
+    /** همهٔ منابع دوره، چه عمومی (chapter_id=null) چه فصل‌ها. */
+    public function resources(): HasMany
+    {
+        return $this->hasMany(CourseResource::class)->orderBy('id');
+    }
+
     public function subject(): BelongsTo
     {
         return $this->belongsTo(Subject::class);

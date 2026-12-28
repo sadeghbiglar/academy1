@@ -192,6 +192,50 @@
                 </div>
 
                 <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h3 class="text-base font-bold">سرفصل و منابع</h3>
+                        <a href="{{ route('courses.curriculum', $course) }}" class="btn btn-xs btn-outline">صفحهٔ سرفصل</a>
+                    </div>
+
+                    @php($generalResources = $course->resources->whereNull('chapter_id'))
+                    @if ($generalResources->isNotEmpty())
+                        <p class="text-xs opacity-60 mb-1">منابع عمومی دوره</p>
+                        <ul class="list-disc pr-5 text-sm mb-3 space-y-1">
+                            @foreach ($generalResources as $resource)
+                                <li>
+                                    <span class="badge badge-sm {{ $resource->kind?->color() }}">{{ $resource->kindLabel() }}</span>
+                                    {{ $resource->title }}
+                                    @if ($resource->author)
+                                        <span class="opacity-60">— {{ $resource->author }}</span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+
+                    @forelse ($course->chapters as $chapter)
+                        <div class="border border-base-200 rounded-box p-2 mb-2">
+                            <p class="text-sm font-medium">{{ to_persian_digits($chapter->position) }}. {{ $chapter->title }}</p>
+                            @if ($chapter->description)
+                                <p class="text-xs opacity-70">{{ $chapter->description }}</p>
+                            @endif
+                            @if ($chapter->resources->isNotEmpty())
+                                <ul class="list-disc pr-5 text-xs mt-1 space-y-1">
+                                    @foreach ($chapter->resources as $resource)
+                                        <li>
+                                            <span class="badge badge-xs {{ $resource->kind?->color() }}">{{ $resource->kindLabel() }}</span>
+                                            {{ $resource->title }}
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="text-sm opacity-60">هنوز فصلی ثبت نشده است.</p>
+                    @endforelse
+                </div>
+
+                <div>
                     <h3 class="text-base font-bold mb-3">ظرفیت و ثبت‌نام</h3>
                     <div class="grid gap-2 md:grid-cols-3">
                         <p>

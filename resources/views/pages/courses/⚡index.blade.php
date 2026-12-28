@@ -172,7 +172,7 @@ class extends Component {
         }
 
         return Course::query()
-            ->with(['subject', 'teacher', 'enrollments.student'])
+            ->with(['subject', 'teacher', 'enrollments.student', 'chapters.resources', 'resources'])
             ->find($this->viewingCourseId);
     }
 

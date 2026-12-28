@@ -27,6 +27,7 @@ class ClassSession extends Model
         'start_minute',
         'end_minute',
         'room',
+        'room_id',
         'session_date',
         'is_makeup',
         'notes',
@@ -54,6 +55,30 @@ class ClassSession extends Model
         return $this->hasMany(Attendance::class);
     }
 
+    /**
+     * اتاق ثبت‌شده در جدول rooms (شماره 70)؛ رشتهٔ قدیمی room جدا می‌ماند.
+     * نام رابطه roomRecord است چون ستون room همین مدل همنام است و
+     * `$this->room` همیشه رشتهٔ قدیمی را برمی‌گرداند، نه رابطه را.
+     */
+    public function roomRecord(): BelongsTo
+    {
+        return $this->belongsTo(Room::class, 'room_id');
+    }
+
+    /** تاریخچهٔ تغییرات: جبرانی، تغییر زمان، تغییر اتاق. */
+    public function changes(): HasMany
+    {
+        return $this->hasMany(SessionChange::class)->orderBy('id');
+    }
+
+    /** نام اتاق، از رابطهٔ اتاق یا رشتهٔ قدیمی. */
+    public function roomName(): ?string
+    {
+        $name = $this->roomRecord?->name ?? $this->room;
+
+        return $name === null || trim($name) === '' ? null : $name;
+    }
+
     protected static function booted(): void
     {
         static::saving(function (self $session) {
@@ -75,6 +100,21 @@ class ClassSession extends Model
                 throw ValidationException::withMessages([
                     'week_number' => 'شمارهٔ هفته باید بین ۱ تا ۵۳ باشد.',
                 ]);
+            }
+
+            // اتاق دارای گنجایش باید ظرفیت دوره را جا بدهد (شماره 70)
+            if ($session->room_id !== null) {
+                $room = Room::query()->find($session->room_id);
+                $capacity = (int) ($session->course?->capacity ?? 0);
+
+                if ($room !== null && $room->capacity > 0 && $capacity > 0 && $capacity > $room->capacity) {
+                    throw ValidationException::withMessages([
+                        'room_id' => sprintf(
+                            'ظرفیت اتاق «%s» (%s نفر) از ظرفیت دوره (%s نفر) کمتر است.',
+                            $room->name, to_persian_digits($room->capacity), to_persian_digits($capacity),
+                        ),
+                    ]);
+                }
             }
         });
     }

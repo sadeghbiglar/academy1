@@ -76,9 +76,7 @@ final class ClassOccurrence
 
     public function room(): ?string
     {
-        $room = $this->session->room;
-
-        return $room === null || trim($room) === '' ? null : $room;
+        return $this->session->roomName();
     }
 
     public function teacherName(): ?string

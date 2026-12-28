@@ -166,7 +166,10 @@ class extends Component
 <div>
     {{-- سربرگ: جابه‌جایی ماه با دکمه، پرش به روز با تقویم شمسی (R2) --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h1 class="text-2xl font-bold">تقویم کلاس‌ها</h1>
+        <div class="flex items-center gap-3">
+            <h1 class="text-2xl font-bold">تقویم کلاس‌ها</h1>
+            <a href="{{ route('schedule.sessions') }}" class="btn btn-sm btn-outline">جلسه‌ها و اتاق‌ها</a>
+        </div>
 
         <div class="flex items-center gap-2">
             <x-button label="ماه قبل" class="btn-sm btn-ghost" wire:click="previousMonth" />

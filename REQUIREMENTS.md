@@ -18,7 +18,7 @@
 | ۴. اساتید | ⚠️ | پرونده، تخصص و سوابق (`teacher_profiles`/`teacher_subjects`/`teacher_experiences`)، حقوق با اضافه‌کار و کسوراتِ بیمه/مالیات (`payrolls`) ✅ — **حضور و غیاب اساتید** و **ارزیابی عملکرد** ندارند ❌ |
 | ۵. دروس و دوره‌ها | ✅ | `subjects`، `courses` (ظرفیت، شهریهٔ پایه، وضعیت، الگوی شهریه)، `class_sessions`، `course_chapters` + `course_resources` (سرفصل/منابع با صفحهٔ `courses.curriculum`، #69) |
 | ۶. ثبت‌نام و انتخاب واحد | ✅ | `course_enrollments` با لیست انتظار (`EnrollmentTest`)، واجدیت پایه (`EnrollmentEligibility`)، شهریهٔ نهاییِ تخفیف‌خورده (`CourseEnrollment`) |
-| ۷. زمان‌بندی کلاس‌ها | ⚠️ | تقویم هفتگی شمسی و تعارض‌یابی سخت‌گیرانه (`ScheduleCalendarTest`, `ConflictDetectorTest`) ✅ — کلاس جبرانی/تغییر مکان/رزرو اتاق ندارد ❌ |
+| ۷. زمان‌بندی کلاس‌ها | ✅ | تقویم هفتگی شمسی و تعارض‌یابی سخت‌گیرانه (`ScheduleCalendarTest`, `ConflictDetectorTest`)، اتاق‌های دارای گنجایش (`rooms`)، جلسهٔ جبرانی و تغییر اتاق/زمان با تاریخچه (`session_changes`, `SessionSchedulingTest`, #70) |
 | ۸. حضور و غیاب | ✅ | `attendances` با چهار وضعیت، آستانهٔ هشدار (`AttendanceThreshold`) و درصد حضور (`AttendanceTest`, `AttendanceSheetTest`) |
 | ۹. نمرات و ارزیابی | ✅ | `grades` با انواع نمره، میانگین وزنی و رتبه‌بندیِ هم‌ارز (`WeightedAverage`)، ریزنمرات و کارنامه (`GradeTest`, `TranscriptTest`) |
 | ۱۰. مالی | ⚠️ | فاکتورِ شماره‌دار، تخفیف، اقساط، پرداخت و رسید چاپی (`InvoiceTest`, `InstallmentTest`, `PaymentFormTest`, `FinancePageTest`) ✅ — **یادآوری پیامکی/واتساپ** ندارد ❌ |

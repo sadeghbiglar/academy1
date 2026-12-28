@@ -14,6 +14,7 @@
     "one_issue_per_commit": true
   },
   "done": [
+    70,
     69,
     83,
     81,
@@ -81,11 +82,6 @@
   ],
   "in_progress": null,
   "next": [
-    {
-      "issue": 70,
-      "title": "کلاس جبرانی، تغییر مکان و رزرو اتاق",
-      "why": "روی class_sessions و ConflictDetector موجود"
-    },
     {
       "issue": 67,
       "title": "حضور و غیاب اساتید",

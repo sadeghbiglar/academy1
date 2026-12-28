@@ -32,7 +32,7 @@ class CalendarBuilder
     public function forRange(?string $from = null, ?string $to = null, ?int $teacherId = null): Collection
     {
         $sessions = ClassSession::query()
-            ->with(['course.teacher'])
+            ->with(['course.teacher', 'roomRecord'])
             // !== null نه truthy: دبیرِ بدون پروندهٔ استاد صفر می‌فرستد و
             // when(0) یعنی «بدون فیلتر» — یعنی دیدنِ همهٔ کلاس‌های آموزشگاه
             ->when($teacherId !== null, fn ($query) => $query->whereHas(

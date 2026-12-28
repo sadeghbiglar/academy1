@@ -105,6 +105,12 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->middleware('role:admin,deputy,teacher')
         ->name('schedule.index');
 
+    // مدیریت جلسه‌ها، جبرانی و اتاق‌ها (شماره 70). دبیر فقط دوره‌های خودش را
+    // می‌بیند و تغییر می‌دهد؛ مدیریت اتاق‌ها فقط مدیر/معاون است.
+    Route::livewire('/schedule/sessions', 'pages::schedule.sessions.index')
+        ->middleware('role:admin,deputy,teacher')
+        ->name('schedule.sessions');
+
     // اساتید و حقوق: فقط مدیر و معاون. امور مالی دسترسی ندارد چون حقوق
     // همان‌جاست و دبیر نباید لیست حقوق را ببیند.
     Route::livewire('/teachers', 'pages::teachers.index')

@@ -8,6 +8,10 @@
         <div class="flex gap-2">
             <a href="{{ route('expenses.index') }}" class="btn btn-sm btn-ghost">هزینه‌ها</a>
             <a href="{{ route('discounts.index') }}" class="btn btn-sm btn-ghost">تخفیف‌ها</a>
+            <form method="POST" action="{{ route('finance.debt-reminders.send-due') }}">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-outline">ارسال یادآوری بدهی‌ها</button>
+            </form>
         </div>
     </div>
 

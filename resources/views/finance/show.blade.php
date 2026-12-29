@@ -163,6 +163,44 @@
                     این فاکتور در وضعیت «{{ $invoice->statusLabel() }}» پرداخت نمی‌پذیرد.
                 </div>
             @endif
+
+            @if ($invoice->status->countsAsReceivable() && $invoice->remaining() > 0)
+                <div class="bg-base-100 rounded-box shadow p-4 space-y-2">
+                    <h3 class="font-bold text-sm">یادآوری بدهی به سرپرست</h3>
+                    <p class="text-xs opacity-60">
+                        پیام به موبایل سرپرست اصلی ارسال می‌شود؛ وضعیت درگاه از تنظیمات پیامک خوانده می‌شود.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach (\App\Enums\ReminderChannel::cases() as $channel)
+                            <form method="POST" action="{{ route('finance.debt-reminders.store', $invoice) }}">
+                                @csrf
+                                <input type="hidden" name="channel" value="{{ $channel->value }}" />
+                                <button type="submit" class="btn btn-xs btn-outline">{{ 'ارسال '.$channel->label() }}</button>
+                            </form>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            @php($reminders = $invoice->reminders()->with('sentBy')->get())
+            @if ($reminders->isNotEmpty())
+                <div class="bg-base-100 rounded-box shadow p-4 space-y-2">
+                    <h3 class="font-bold text-sm">تاریخچهٔ یادآوری‌ها</h3>
+                    @foreach ($reminders as $reminder)
+                        <div class="text-xs border-b border-base-200 last:border-0 pb-2" wire:key="reminder-{{ $reminder->id }}">
+                            <span class="badge badge-sm {{ $reminder->status?->color() }}">{{ $reminder->status?->label() }}</span>
+                            <span>{{ $reminder->channel?->label() }}</span>
+                            <span class="opacity-60">· {{ to_persian_digits($reminder->sentAtJalali() ?? '') }} · {{ $reminder->maskedRecipient() }}</span>
+                            @if ($reminder->sentBy)
+                                <span class="opacity-60">· {{ $reminder->sentBy->full_name ?? $reminder->sentBy->name }}</span>
+                            @endif
+                            @if ($reminder->error)
+                                <p class="text-error mt-1">{{ $reminder->error }}</p>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </div>
 </div>

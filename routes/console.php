@@ -30,3 +30,14 @@ Schedule::command('academy:issue-tuition')
     ->dailyAt('08:00')
     ->withoutOverlapping()
     ->onOneServer();
+
+/*
+|| یادآوری روزانهٔ بدهی (شماره 71)
+||
+|| ساعت ۰۹:۰۰، بعد از صدور خودکار شهریه. تکرار همان فاکتور در همان روز در
+|| DebtReminderService جلوگیری می‌شود تا اجرای دوباره پیام مکرر نفرستد.
+*/
+Schedule::command('academy:send-debt-reminders')
+    ->dailyAt('09:00')
+    ->withoutOverlapping()
+    ->onOneServer();

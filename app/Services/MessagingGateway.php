@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Contracts\MessagingSender;
 use App\Enums\MessagingMode;
 use App\Enums\MessagingProvider;
 use App\Models\Setting;
@@ -20,7 +21,7 @@ use Throwable;
  * کلید API هرگز در لاگ و هرگز در پاسخ Models/Setting به نقش‌های دیگر فاش
  * نمی‌شود؛ دسترسی به صفحهٔ تنظیمات خود مسیر `role:admin` است.
  */
-class MessagingGateway
+class MessagingGateway implements MessagingSender
 {
     /** وضعیت فعلی اتصال، مناسب نمایش در صفحهٔ تنظیمات. */
     public function status(): array

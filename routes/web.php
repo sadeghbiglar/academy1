@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DebtReminderController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\PayrollController;
@@ -174,6 +175,15 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
     Route::get('/finance/payments/{payment}/receipt/pdf', [FinanceController::class, 'pdfReceipt'])
         ->middleware('role:admin,finance,staff,reception')
         ->name('finance.receipt.pdf');
+
+    // یادآوری بدهی (شماره 71): ارسال دستی برای یک فاکتور و ارسال گروهی سررسیدها
+    Route::post('/finance/invoices/{invoice}/reminders', [DebtReminderController::class, 'store'])
+        ->middleware('role:admin,finance,staff,reception')
+        ->name('finance.debt-reminders.store');
+
+    Route::post('/finance/debt-reminders/send-due', [DebtReminderController::class, 'sendDue'])
+        ->middleware('role:admin,finance,staff,reception')
+        ->name('finance.debt-reminders.send-due');
 
     // هزینه‌ها و تخفیف‌ها (شماره 81): صفحهٔ مدیریت مالی؛ فقط مدیر و امور مالی
     Route::livewire('/finance/expenses', 'pages::expenses.index')

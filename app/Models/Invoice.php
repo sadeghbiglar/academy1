@@ -63,6 +63,11 @@ class Invoice extends Model
         return $this->belongsTo(Course::class);
     }
 
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(DebtReminder::class)->latest();
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);

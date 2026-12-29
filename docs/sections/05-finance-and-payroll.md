@@ -140,3 +140,32 @@
 - تست‌ها: `tests/Feature/PdfDownloadTest.php` (۶ تست، ۸۲ assert) — چهار سند،
   هدرها و امضای `%PDF-`، فونت embedشده، مجوزها، لینک‌های ابزار چاپ و جایگزینی
   `@font-face`.
+
+## یادآوری پیامکی و واتساپ بدهی‌ها (#71)
+یادآوری سررسید برای فاکتورهای بدهکار (Issued/Partial/Overdue با `due_at` رسیده
+و `remaining() > 0`) به **موبایل سرپرست اصلی** ارسال می‌شود:
+
+- **زمان‌بندی روزانه:** `Schedule::command('academy:send-debt-reminders')->dailyAt('09:00')`
+  در `routes/console.php`؛ command `academy:send-debt-reminders {--date=}` تاریخ
+  شمسی معتبر می‌پذیرد (`ValidJalaliDate`) و تعداد ارسال‌شده/ناموفق/ردشده را
+  با ارقام فارسی چاپ می‌کند.
+- **ارسال دستی:** دکمهٔ «ارسال پیامک/واتساپ» در صفحهٔ فاکتور
+  (`POST /finance/invoices/{invoice}/reminders` → `finance.debt-reminders.store`)
+  و «ارسال یادآوری بدهی‌ها» در فهرست مالی
+  (`POST /finance/debt-reminders/send-due` → `finance.debt-reminders.send-due`)،
+  هر دو با `role:admin,finance,staff,reception`.
+- **درگاه پشت interface:** `App\Contracts\MessagingSender` با پیاده‌سازی
+  `MessagingGateway` (شماره 72) و اتصال در `AppServiceProvider`; تست‌ها درگاه را
+  mock می‌کنند تا هیچ پیام واقعی ارسال نشود. کانال پیش‌فرض: واتساپ اگر فعال
+  باشد وگرنه پیامک؛ اگر هیچ کانالی فعال نباشد ارسال رد (skipped) می‌شود.
+- **جدول `debt_reminders`:** هر تلاش (موفق/ناموفق/ردشده) با `channel`،
+  `recipient` (فقط در DB؛ در UI و لاگ ماسک `0912****6789`)، `message`، `status`،
+  `error`، `sent_at` و `sent_by` ثبت می‌شود. اگر سرپرست شماره نداشته باشد ردیف
+  «ردشده» با پیام فارسی ثبت می‌شود و درگاه صدا زده نمی‌شود.
+- **جلوگیری از تکرار:** در ارسال گروهی، اگر همان فاکتور و همان کانال امروز
+  موفقانه یادآوری شده باشد دوباره ارسال نمی‌شود؛ ارسال دستی همیشه انجام می‌شود.
+- **لاگ:** `ActivityLog::record($invoice, 'debt_reminder_sent'|'debt_reminder_failed'|…)`
+  با گیرندهٔ ماسک‌شده و بدون شمارهٔ کامل.
+- تست‌ها: `tests/Feature/DebtReminderTest.php` (۸ تست، ۴۸ assert) — اتصال
+  interface، ارسال دستی و پیام فارسی، خطای درگاه، نبود سرپرست، ارسال گروهی و
+  idempotency روزانه، command با تاریخ شمسی، مجوزها و تاریخچهٔ فاکتور.

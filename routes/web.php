@@ -223,6 +223,11 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->name('discounts.index');
 
     // گزارش وصولی و بدهکاران: همان نقش‌های مالی
+    // نمودارهای درآمد و هزینه در بازه‌های شمسی (شماره 97)
+    Route::livewire('/reports/charts', 'pages::reports.charts')
+        ->middleware('role:admin,finance,staff')
+        ->name('reports.charts');
+
     Route::get('/reports/balances', [ReportController::class, 'balances'])
         ->middleware('role:admin,finance,staff,reception')
         ->name('reports.balances');

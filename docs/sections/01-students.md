@@ -45,3 +45,25 @@
 ## باقی‌مانده
 - **#76 عکس پروفایل کاربر**: فعلاً فقط رشتهٔ `file_path` در اسناد است؛
   آپلود تصویر پروفایل و نمایشش وجود ندارد.
+
+## لیست کلاسی دوره / روستر (شماره 93)
+- صفحهٔ `/courses/{course}/roster` (`courses.roster`، کامپوننت
+  `pages::courses.roster`): ثبت‌نام‌های همان دوره با نام، کد ملی، موبایل،
+  سرپرست و موبایل سرپرست، وضعیت ثبت‌نام و درصد حضور
+  (`Attendance::attendanceRateFor`). پیش‌فرض فقط ثبت‌نام‌های **قطعی**؛
+  فیلتر وضعیت (قطعی/در انتظار/صف انتظار/لغو/همه) و جست‌وجو روی نام، کد ملی،
+  موبایل و سرپرست (ارقام فارسی هم نرمال می‌شوند). ترتیب پایدار: نام خانوادگی،
+  نام، شناسه.
+- خروجی‌ها از یک منبع (`App\Services\CourseRoster`) و با همان فیلترها:
+  - `/courses/{course}/roster/csv` (`courses.roster.csv`): CSV با BOM UTF-8،
+    سرستون فارسی و تاریخ شمسی (`ExportService::csv`).
+  - `/courses/{course}/roster/print` (`courses.roster.print`): نمای چاپی بدون
+    layout با سربرگ آموزشگاه، تاریخ چاپ و محل امضا.
+  - `/courses/{course}/roster/pdf` (`courses.roster.pdf`): فایل واقعی PDF با
+    فونت Vazirmatn (`PdfGenerator`).
+- مجوز: `role:admin,deputy,teacher`؛ **دبیر فقط دورهٔ خودش** را می‌بیند
+  (`CourseRoster::authorize` هم در mount کامپوننت و هم در RosterController، نه
+  فقط پنهان‌کردن لینک). لینک «لیست کلاسی دوره» در مودال دوره اضافه شد.
+- تست: `tests/Feature/CourseRosterTest.php` (۷ تست، ۶۷ assert) — محتوای روستر و
+  ترتیب، فیلتر/جست‌وجو، CSV (BOM/سرستون/تاریخ شمسی)، چاپ و PDF، محدودیت دبیر و
+  رد نقش‌های دیگر.

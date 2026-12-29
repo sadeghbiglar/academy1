@@ -6,6 +6,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RosterController;
 use App\Http\Controllers\TranscriptController;
 use Illuminate\Support\Facades\Route;
 
@@ -72,6 +73,23 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
     Route::get('/students/{student}/transcript/pdf', [TranscriptController::class, 'pdfStudent'])
         ->middleware('role:admin,deputy,teacher')
         ->name('students.transcript.pdf');
+
+    // لیست کلاسی دوره (شماره 93): صفحه، CSV، چاپ و PDF؛ دبیر فقط دورهٔ خودش
+    Route::livewire('/courses/{course}/roster', 'pages::courses.roster')
+        ->middleware('role:admin,deputy,teacher')
+        ->name('courses.roster');
+
+    Route::get('/courses/{course}/roster/csv', [RosterController::class, 'csv'])
+        ->middleware('role:admin,deputy,teacher')
+        ->name('courses.roster.csv');
+
+    Route::get('/courses/{course}/roster/print', [RosterController::class, 'print'])
+        ->middleware('role:admin,deputy,teacher')
+        ->name('courses.roster.print');
+
+    Route::get('/courses/{course}/roster/pdf', [RosterController::class, 'pdf'])
+        ->middleware('role:admin,deputy,teacher')
+        ->name('courses.roster.pdf');
 
     Route::get('/courses/{course}/transcript/pdf', [TranscriptController::class, 'pdfCourse'])
         ->middleware('role:admin,deputy,teacher')

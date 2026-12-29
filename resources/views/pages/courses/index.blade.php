@@ -320,6 +320,12 @@
                          شدن کارنامه از بین برود. لینک فقط جایی می‌آید که
                          نقش اجازهٔ دیدن نمره را دارد — لینکِ مرده برای امور
                          مالی و پذیرش، دعوت به خطای ۴۰۳ است. --}}
+                    @if (auth()->user()?->canSee(\App\Enums\Section::Courses) || auth()->user()?->isTeacher())
+                        <a
+                            href="{{ route('courses.roster', $course) }}"
+                            class="btn btn-outline"
+                        >لیست کلاسی دوره</a>
+                    @endif
                     @if (auth()->user()?->canSee(\App\Enums\Section::Grades))
                         <a
                             href="{{ route('courses.transcript.print', $course) }}"

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ClassSession;
 use App\Models\Teacher;
+use App\Models\TeacherAttendance;
 use Illuminate\Support\Collection;
 
 /**
@@ -28,7 +29,7 @@ class TeacherHours
      *
      * @param  string|null  $from  تاریخ میلادی ISO
      * @param  string|null  $to  تاریخ میلادی ISO
-     * @return Collection<int, array{teacher: Teacher, sessions: int, minutes: int, hours: float}>
+     * @return Collection<int, array{teacher: Teacher, sessions: int, minutes: int, hours: float, attended_sessions: int, attended_minutes: int, attended_hours: float}>
      */
     public function byTeacher(?string $from = null, ?string $to = null): Collection
     {
@@ -40,23 +41,33 @@ class TeacherHours
             ->with('course')
             ->get();
 
+        // «ساعت حاضر» از خودِ ثبت حضور استاد می‌آید، نه از حضور دانش‌آموزان.
+        // هر دو عدد کنار هم گذاشته می‌شوند چون تفاوتشان همان چیزی است که
+        // حقوق را می‌سازد: قرار بود تدریس کند یا واقعاً سر کلاس بوده؟
+        $attended = TeacherAttendance::attendedMinutesByTeacher($from, $to);
+
         // استادِ بی‌دوره هم در گزارش می‌آید با صفر ساعت: سکوت در فهرست حقوق
         // یعنی «این استاد این ماه اصلاً کار نکرد» که با «هنوز محاسبه نشده» فرق دارد
         return Teacher::query()
             ->orderBy('id')
             ->get()
-            ->map(function (Teacher $teacher) use ($sessions) {
+            ->map(function (Teacher $teacher) use ($sessions, $attended) {
                 $mine = $sessions->filter(
                     fn (ClassSession $session) => $session->course?->teacher_id === $teacher->id
                 );
 
                 $minutes = (int) $mine->sum(fn (ClassSession $session) => $session->durationMinutes());
 
+                $present = $attended->get($teacher->id, ['attended_sessions' => 0, 'attended_minutes' => 0]);
+
                 return [
                     'teacher' => $teacher,
                     'sessions' => $mine->count(),
                     'minutes' => $minutes,
                     'hours' => round($minutes / 60, 2),
+                    'attended_sessions' => $present['attended_sessions'],
+                    'attended_minutes' => $present['attended_minutes'],
+                    'attended_hours' => round($present['attended_minutes'] / 60, 2),
                 ];
             })
             // بیشترین ساعت اول — مالی اول سراغ کسی می‌رود که بیشتر کار کرده
@@ -64,9 +75,15 @@ class TeacherHours
             ->values();
     }
 
-    /** جمع کل ساعتِ همهٔ استادها در بازه. */
+    /** جمع کل ساعتِ تدریس‌شدهٔ همهٔ استادها در بازه. */
     public function totalHours(Collection $rows): float
     {
         return round($rows->sum('minutes') / 60, 2);
+    }
+
+    /** جمع کل ساعتِ حاضرِ همهٔ استادها در بازه. */
+    public function totalAttendedHours(Collection $rows): float
+    {
+        return round($rows->sum('attended_minutes') / 60, 2);
     }
 }

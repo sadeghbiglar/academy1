@@ -16,6 +16,7 @@ enum Section: string
     case Dashboard = 'dashboard';
     case Students = 'students';
     case Teachers = 'teachers';
+    case TeacherAttendance = 'teacher_attendance'; // حضور و غیاب خود اساتید
     case Subjects = 'subjects';
     case Courses = 'courses';
     case MyCourses = 'my_courses';   // «کلاس‌های من» — ویوی دبیر، نه ویوی مدیر
@@ -37,6 +38,7 @@ enum Section: string
             self::Dashboard => 'داشبورد',
             self::Students => 'دانش‌آموزان',
             self::Teachers => 'اساتید',
+            self::TeacherAttendance => 'حضور و غیاب اساتید',
             self::Subjects => 'دروس',
             self::Courses => 'دوره‌ها',
             self::MyCourses => 'کلاس‌های من',
@@ -60,6 +62,7 @@ enum Section: string
             self::Dashboard => '🏠',
             self::Students => '🎒',
             self::Teachers => '👨‍🏫',
+            self::TeacherAttendance => '📋',
             self::Subjects => '📚',
             self::Courses => '📖',
             self::MyCourses => '🗂️',
@@ -86,6 +89,7 @@ enum Section: string
             self::Students => 'students.index',
             self::Finance => 'finance.index',
             self::Teachers => 'teachers.index',
+            self::TeacherAttendance => 'teachers.attendance',
             self::Users => 'users.index',
             self::Courses => 'courses.index',
             self::Enrollments => 'enrollments.index',
@@ -115,6 +119,7 @@ enum Section: string
             self::MyPortal,
             self::Students,
             self::Teachers,
+            self::TeacherAttendance,
             self::Subjects,
             self::Courses,
             self::MyCourses,

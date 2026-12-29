@@ -14,6 +14,7 @@
 | مسیر | نام | مجوز |
 |---|---|---|
 | `/teachers` | `teachers.index` | فقط `admin,deputy` |
+| `/teachers/attendance` | `teachers.attendance` | فقط `admin,deputy` |
 | `/reports/teacher-hours` | `reports.teacher-hours` | `admin,deputy,teacher` |
 | `/payrolls` | `payrolls.index` | `admin,deputy` |
 | `/payrolls/{payroll}/print` | `payroll.print` | `admin,deputy` |
@@ -33,7 +34,20 @@ Livewire است:
 - **حذف** فقط با مودال تأیید و هشدار وقتی دوره دارد؛ دوره‌ها می‌مانند و
   `teacher_id` آن‌ها خالی می‌شود.
 - **جزئیات** شامل هویت، تخصص (`specialtyLabel`)، سوابق (`experiencesLabel`)،
-  وضعیت پرونده و تعداد دوره‌هاست.
+  وضعیت پرونده، تعداد دوره‌ها و **خلاصهٔ حضور و غیاب** است.
+
+## حضور و غیاب اساتید (#67)
+- جدول `teacher_attendances` — مستقل از `attendances` دانش‌آموزان، با یکتایی
+  روی (جلسه، استاد). استاد صریح ذخیره می‌شود نه از روی دوره، تا استاد
+  جایگزین ثبت شود و عوض‌شدن استادِ دوره سوابق قبلی را به کس دیگری نچسباند.
+- `/teachers/attendance` ورقهٔ ثبت است: تاریخ فقط از `jalali-date-picker`،
+  جلسه‌های همان روز که استاد دارند، وضعیت هر کدام با پیش‌فرض «حاضر» و
+  دکمهٔ «همه حاضر». `updateOrCreate` روی یکتایی، پس اجرای چندباره ردیف
+  تکراری نمی‌سازد.
+- خلاصهٔ هر استاد در مودال «جزئیات استاد» نمایش داده می‌شود: جلسات
+  ثبت‌شده، جلسات حاضر و ساعت حاضر.
+- `TeacherAttendance::summaryFor()` و `attendedMinutesByTeacher()` تنها
+  منابع محاسبه‌اند؛ view هیچ کوئری مستقیم نمی‌زند.
 
 ## قواعد مهم
 - حذف استاد نباید Course/Payroll را پاک کند: FKها `nullOnDelete`اند؛

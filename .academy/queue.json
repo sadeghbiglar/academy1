@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-26",
+  "updated": "2026-12-29",
   "rules": {
     "branch": "academy",
     "release_branch": "main",
@@ -14,6 +14,7 @@
     "one_issue_per_commit": true
   },
   "done": [
+    67,
     70,
     69,
     83,
@@ -80,18 +81,12 @@
     9,
     41
   ],
-  "in_progress": null,
+  "in_progress": {
+    "issue": 68,
+    "title": "ارزیابی عملکرد استاد",
+    "why": "پس از #67 منطقی‌تر است"
+  },
   "next": [
-    {
-      "issue": 67,
-      "title": "حضور و غیاب اساتید",
-      "why": "مدل جدید؛ مستقل از حضور دانش‌آموز"
-    },
-    {
-      "issue": 68,
-      "title": "ارزیابی عملکرد استاد",
-      "why": "پس از #67 منطقی‌تر است"
-    },
     {
       "issue": 75,
       "title": "تولید واقعی فایل PDF",

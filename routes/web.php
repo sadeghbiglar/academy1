@@ -117,6 +117,13 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->middleware('role:admin,deputy')
         ->name('teachers.index');
 
+    // حضور و غیاب خود اساتید (شماره 67): مدرکِ «ساعت حاضر» در گزارش کارکرد
+    // و پایهٔ حقوق است. همان نقش‌های فهرست اساتید — دبیر نباید غیبت خودش
+    // را برای حقوق ثبت یا پاک کند.
+    Route::livewire('/teachers/attendance', 'pages::teachers.attendance')
+        ->middleware('role:admin,deputy')
+        ->name('teachers.attendance');
+
     // مالی و فاکتور. مدیر، امور مالی و پذیرش — پذیرش فاکتور اولیه را می‌سازد.
     // دبیر و معاون به پول دسترسی ندارند.
     Route::get('/finance/invoices', [FinanceController::class, 'index'])

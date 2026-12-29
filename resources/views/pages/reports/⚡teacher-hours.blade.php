@@ -45,7 +45,14 @@ class extends Component
     #[Computed]
     public function totalHours()
     {
-        return (new TeacherHours)->totalHours($this->rows());
+        return (new TeacherHours)->totalHours($this->rows);
+    }
+
+    /** جمع «ساعت حاضر» — کنار جمع تدریس، چون تفاوتشان مبنای حقوق است. */
+    #[Computed]
+    public function totalAttendedHours()
+    {
+        return (new TeacherHours)->totalAttendedHours($this->rows);
     }
 
     public function clearFilters(): void
@@ -111,7 +118,9 @@ class extends Component
                     <th>استاد</th>
                     <th>جلسات برگزارشده</th>
                     <th>دقیقه</th>
-                    <th>ساعت</th>
+                    <th>ساعت تدریس‌شده</th>
+                    <th>جلسات حاضر</th>
+                    <th>ساعت حاضر</th>
                 </tr>
             </thead>
             <tbody>
@@ -122,10 +131,12 @@ class extends Component
                         <td>{{ to_persian_digits($row['sessions']) }}</td>
                         <td>{{ to_persian_digits(number_format($row['minutes'])) }}</td>
                         <td class="font-bold">{{ to_persian_digits(number_format($row['hours'], 2)) }}</td>
+                        <td>{{ to_persian_digits($row['attended_sessions']) }}</td>
+                        <td class="font-bold">{{ to_persian_digits(number_format($row['attended_hours'], 2)) }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center opacity-60">
+                        <td colspan="7" class="text-center opacity-60">
                             در این بازه جلسهٔ برگزارشده‌ای نیست.
                         </td>
                     </tr>
@@ -133,8 +144,12 @@ class extends Component
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="4">جمع کل ساعت</th>
+                    <th colspan="6">جمع کل ساعت تدریس‌شده</th>
                     <th class="text-lg">{{ to_persian_digits(number_format($this->totalHours, 2)) }}</th>
+                </tr>
+                <tr>
+                    <th colspan="6">جمع کل ساعت حاضر</th>
+                    <th class="text-lg">{{ to_persian_digits(number_format($this->totalAttendedHours, 2)) }}</th>
                 </tr>
             </tfoot>
         </table>

@@ -2,6 +2,7 @@
 
 use App\Enums\Gender;
 use App\Models\Teacher;
+use App\Models\TeacherAttendance;
 use App\Rules\IranianNationalCode;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
@@ -207,6 +208,17 @@ class extends Component
             ->find($this->viewingTeacherId);
     }
 
+    /**
+     * خلاصهٔ حضور و غیاب استادِ در حال مشاهده (شماره 67).
+     *
+     * @return array{recorded: int, attended: int, hours: float}
+     */
+    #[Computed]
+    public function viewedTeacherAttendance(): array
+    {
+        return TeacherAttendance::summaryFor(Teacher::find($this->viewingTeacherId));
+    }
+
     // ── حذف ─────────────────────────────────────────────────
 
     public function confirmDelete(int $id): void
@@ -286,11 +298,16 @@ class extends Component
             </p>
         </div>
 
-        <x-button
-            label="استاد جدید"
-            icon="o-plus"
-            class="btn-primary"
-            wire:click="openCreate" />
+        <div class="flex flex-wrap gap-2">
+            <x-button label="حضور و غیاب اساتید" icon="o-check-badge" class="btn-outline"
+                      :link="route('teachers.attendance')" />
+
+            <x-button
+                label="استاد جدید"
+                icon="o-plus"
+                class="btn-primary"
+                wire:click="openCreate" />
+        </div>
 
     </div>
 
@@ -528,6 +545,20 @@ class extends Component
                 <p class="text-xs opacity-60">
                     دوره‌های این استاد: {{ to_persian_digits($teacher->courses()->count()) }}
                 </p>
+
+                {{-- حضور و غیاب خود استاد (شماره 67): هر سه عدد از یک جدول
+                     می‌آیند تا «حاضر» هیچ‌وقت از «ثبت‌شده» بیشتر نشود. --}}
+                <div class="text-sm border-t border-base-200 pt-3">
+                    <div class="opacity-60 mb-1">حضور و غیاب</div>
+
+                    <div class="flex flex-wrap gap-x-6 gap-y-1">
+                        <span>جلسات ثبت‌شده: {{ to_persian_digits($this->viewedTeacherAttendance['recorded']) }}</span>
+                        <span>جلسات حاضر: {{ to_persian_digits($this->viewedTeacherAttendance['attended']) }}</span>
+                        <span class="font-bold">
+                            ساعت حاضر: {{ to_persian_digits(number_format($this->viewedTeacherAttendance['hours'], 2)) }}
+                        </span>
+                    </div>
+                </div>
 
             </div>
         @endif

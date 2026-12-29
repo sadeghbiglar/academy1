@@ -149,13 +149,15 @@ class ExportController extends Controller
             $row['sessions'],
             $row['minutes'],
             $row['hours'],
+            $row['attended_sessions'],
+            $row['attended_hours'],
         ])->all();
 
         return $this->respond(
             $request,
             'teacher-hours',
             'ساعت کارکرد اساتید',
-            ['استاد', 'جلسات برگزارشده', 'دقیقه', 'ساعت'],
+            ['استاد', 'جلسات برگزارشده', 'دقیقه', 'ساعت تدریس‌شده', 'جلسات حاضر', 'ساعت حاضر'],
             $rows,
         );
     }

@@ -2,6 +2,7 @@
 
 use App\Enums\Gender;
 use App\Rules\IranianNationalCode;
+use App\Models\Guardian;
 use App\Models\Student;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -33,6 +34,9 @@ class extends Component {
     // اطلاعات سرپرست
     public string $guardian_name = '';
     public string $guardian_mobile = '';
+    public string $guardian_bank_name = '';
+    public string $guardian_account_number = '';
+    public string $guardian_iban = '';
 
     // اطلاعات محل سکونت
     public string $province = '';
@@ -62,6 +66,9 @@ class extends Component {
     // اطلاعات سرپرست
     public string $edit_guardian_name = '';
     public string $edit_guardian_mobile = '';
+    public string $edit_guardian_bank_name = '';
+    public string $edit_guardian_account_number = '';
+    public string $edit_guardian_iban = '';
 
     // اطلاعات محل سکونت
     public string $edit_province = '';
@@ -82,6 +89,35 @@ class extends Component {
 
         $this->showDetailsModal = true;
     }
+    /** اطلاعات بانکی سرپرست اصلی را در جدول guardians نگه می‌دارد (شماره 96). */
+    private function syncGuardianBank(
+        Student $student,
+        string $name,
+        string $mobile,
+        string $bankName,
+        string $accountNumber,
+        string $iban,
+    ): void {
+        $guardian = $student->guardians()->where('is_primary', true)->first()
+            ?? $student->guardians()->orderBy('id')->first();
+
+        if ($guardian === null) {
+            $parts = preg_split('/\s+/', trim($name), 2) ?: [$name];
+            $guardian = $student->guardians()->make([
+                'is_primary' => ! $student->guardians()->where('is_primary', true)->exists(),
+            ]);
+            $guardian->first_name = $parts[0];
+            $guardian->last_name = $parts[1] ?? '—';
+            $guardian->relation = 'سرپرست';
+            $guardian->mobile = $mobile;
+        }
+
+        $guardian->bank_name = trim($bankName) === '' ? null : trim($bankName);
+        $guardian->account_number = Guardian::normalizeAccountNumber($accountNumber);
+        $guardian->iban = Guardian::normalizeIban($iban);
+        $guardian->save();
+    }
+
     protected function rules(): array
     {
         return [
@@ -101,6 +137,17 @@ class extends Component {
 
             'guardian_name' => ['required', 'string', 'min:2', 'max:100'],
             'guardian_mobile' => ['required', 'string', 'regex:/^09[0-9]{9}$/'],
+            'guardian_bank_name' => ['nullable', 'string', 'max:100'],
+            'guardian_account_number' => ['nullable', 'string', 'max:30', function ($attribute, $value, $fail) {
+                if ($value !== null && trim($value) !== '' && ! Guardian::isValidAccountNumber($value)) {
+                    $fail('شمارهٔ حساب باید ۸ تا ۲۴ رقم باشد.');
+                }
+            }],
+            'guardian_iban' => ['nullable', 'string', 'max:40', function ($attribute, $value, $fail) {
+                if ($value !== null && trim($value) !== '' && ! Guardian::isValidIban($value)) {
+                    $fail('شبای ایران معتبر نیست (IR و ۲۴ رقم با کنترل درست).');
+                }
+            }],
 
             'province' => ['required', 'string', 'max:50'],
             'city' => ['required', 'string', 'max:50'],
@@ -110,8 +157,14 @@ class extends Component {
     }
     public function saveStudent()
     {
+        // R3: ارقام فارسی قبل از اعتبارسنجی به لاتین تبدیل می‌شوند
+        $this->birth_date = to_english_digits($this->birth_date);
+        $this->mobile = to_english_digits($this->mobile);
+        $this->guardian_mobile = to_english_digits($this->guardian_mobile);
+        $this->postal_code = to_english_digits($this->postal_code);
+
         $this->validate();
-        Student::create([
+        $student = Student::create([
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,
             'national_code' => $this->national_code,
@@ -131,6 +184,14 @@ class extends Component {
             'address' => $this->address,
             'postal_code' => $this->postal_code,
         ]);
+        $this->syncGuardianBank(
+            $student,
+            $this->guardian_name,
+            $this->guardian_mobile,
+            $this->guardian_bank_name,
+            $this->guardian_account_number,
+            $this->guardian_iban,
+        );
         $this->reset([
             'first_name',
             'last_name',
@@ -143,6 +204,9 @@ class extends Component {
             'email',
             'guardian_name',
             'guardian_mobile',
+            'guardian_bank_name',
+            'guardian_account_number',
+            'guardian_iban',
             'province',
             'city',
             'address',
@@ -178,6 +242,12 @@ class extends Component {
         $this->edit_guardian_name = $student->guardian_name ?? '';
         $this->edit_guardian_mobile = $student->guardian_mobile ?? '';
 
+        $guardian = $student->guardians()->where('is_primary', true)->first()
+            ?? $student->guardians()->orderBy('id')->first();
+        $this->edit_guardian_bank_name = $guardian?->bank_name ?? '';
+        $this->edit_guardian_account_number = $guardian?->account_number ?? '';
+        $this->edit_guardian_iban = $guardian?->iban ?? '';
+
         // اطلاعات محل سکونت
         $this->edit_province = $student->province ?? '';
         $this->edit_city = $student->city ?? '';
@@ -188,6 +258,11 @@ class extends Component {
     }
     public function updateStudent(): void
     {
+        $this->edit_birth_date = to_english_digits($this->edit_birth_date);
+        $this->edit_mobile = to_english_digits($this->edit_mobile);
+        $this->edit_guardian_mobile = to_english_digits($this->edit_guardian_mobile);
+        $this->edit_postal_code = to_english_digits($this->edit_postal_code);
+
         $this->validate([
             'edit_first_name' => ['required', 'string', 'min:2', 'max:50'],
             'edit_last_name' => ['required', 'string', 'min:2', 'max:50'],
@@ -205,6 +280,17 @@ class extends Component {
 
             'edit_guardian_name' => ['required', 'string', 'min:2', 'max:100'],
             'edit_guardian_mobile' => ['required', 'string', 'regex:/^09[0-9]{9}$/'],
+            'edit_guardian_bank_name' => ['nullable', 'string', 'max:100'],
+            'edit_guardian_account_number' => ['nullable', 'string', 'max:30', function ($attribute, $value, $fail) {
+                if ($value !== null && trim($value) !== '' && ! Guardian::isValidAccountNumber($value)) {
+                    $fail('شمارهٔ حساب باید ۸ تا ۲۴ رقم باشد.');
+                }
+            }],
+            'edit_guardian_iban' => ['nullable', 'string', 'max:40', function ($attribute, $value, $fail) {
+                if ($value !== null && trim($value) !== '' && ! Guardian::isValidIban($value)) {
+                    $fail('شبای ایران معتبر نیست (IR و ۲۴ رقم با کنترل درست).');
+                }
+            }],
 
             'edit_province' => ['required', 'string', 'max:50'],
             'edit_city' => ['required', 'string', 'max:50'],
@@ -235,6 +321,15 @@ class extends Component {
             'postal_code' => $this->edit_postal_code,
         ]);
 
+        $this->syncGuardianBank(
+            $student,
+            $this->edit_guardian_name,
+            $this->edit_guardian_mobile,
+            $this->edit_guardian_bank_name,
+            $this->edit_guardian_account_number,
+            $this->edit_guardian_iban,
+        );
+
         $this->showEditModal = false;
 
         $this->resetEditForm();
@@ -262,6 +357,9 @@ class extends Component {
 
             'edit_guardian_name',
             'edit_guardian_mobile',
+            'edit_guardian_bank_name',
+            'edit_guardian_account_number',
+            'edit_guardian_iban',
 
             'edit_province',
             'edit_city',
@@ -454,6 +552,26 @@ class extends Component {
                         placeholder="مثلاً 09123456789"
                         error="guardian_mobile" />
 
+                    <x-input
+                        label="نام بانک (اختیاری)"
+                        wire:model="guardian_bank_name"
+                        placeholder="مثلاً بانک ملت"
+                        error="guardian_bank_name" />
+
+                    <x-input
+                        label="شمارهٔ حساب (اختیاری)"
+                        dir="ltr"
+                        wire:model="guardian_account_number"
+                        placeholder="۸ تا ۲۴ رقم"
+                        error="guardian_account_number" />
+
+                    <x-input
+                        label="شبای سرپرست (برای واریز)"
+                        dir="ltr"
+                        wire:model="guardian_iban"
+                        placeholder="IR062960000000100324200001"
+                        error="guardian_iban" />
+
                 </div>
             </div>
 
@@ -613,6 +731,23 @@ class extends Component {
                         wire:model="edit_guardian_mobile"
                         placeholder="مثلاً 09123456789"
                         error="edit_guardian_mobile" />
+
+                    <x-input
+                        label="نام بانک (اختیاری)"
+                        wire:model="edit_guardian_bank_name"
+                        error="edit_guardian_bank_name" />
+
+                    <x-input
+                        label="شمارهٔ حساب (اختیاری)"
+                        dir="ltr"
+                        wire:model="edit_guardian_account_number"
+                        error="edit_guardian_account_number" />
+
+                    <x-input
+                        label="شبای سرپرست (برای واریز)"
+                        dir="ltr"
+                        wire:model="edit_guardian_iban"
+                        error="edit_guardian_iban" />
 
                 </div>
             </div>
@@ -823,6 +958,36 @@ class extends Component {
                         <span class="text-sm opacity-60">موبایل سرپرست</span>
                         <p class="font-medium">
                             {{ $student->guardian_mobile ?: '—' }}
+                        </p>
+                    </div>
+
+                    @php
+                        $guardian = $student->guardians()->where('is_primary', true)->first()
+                            ?? $student->guardians()->orderBy('id')->first();
+                        // شبا و شمارهٔ حساب کامل فقط برای نقش‌های مالی/مدیر است
+                        $showFullBank = auth()->user()?->hasRole(
+                            \App\Enums\Role::Admin,
+                            \App\Enums\Role::SuperAdmin,
+                            \App\Enums\Role::Finance,
+                        ) ?? false;
+                    @endphp
+
+                    <div>
+                        <span class="text-sm opacity-60">بانک</span>
+                        <p class="font-medium">{{ $guardian?->bank_name ?: '—' }}</p>
+                    </div>
+
+                    <div>
+                        <span class="text-sm opacity-60">شمارهٔ حساب</span>
+                        <p class="font-medium" dir="ltr">
+                            {{ $guardian?->account_number ? ($showFullBank ? to_persian_digits($guardian->account_number) : $guardian->maskedAccountNumber()) : '—' }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <span class="text-sm opacity-60">شبا</span>
+                        <p class="font-medium" dir="ltr">
+                            {{ $guardian?->iban ? ($showFullBank ? $guardian->iban : $guardian->maskedIban()) : '—' }}
                         </p>
                     </div>
 

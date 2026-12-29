@@ -382,6 +382,14 @@ class extends Component {
             <div class="grid lg:grid-cols-3 gap-4">
                 {{-- سرپرستان --}}
                 <x-card title="سرپرستان" class="lg:col-span-1">
+                    @php
+                        // شبا و حساب کامل فقط برای نقش‌های مالی/مدیر (R7)؛ بقیه ماسک می‌گیرند
+                        $showFullBank = auth()->user()?->hasRole(
+                            \App\Enums\Role::Admin,
+                            \App\Enums\Role::SuperAdmin,
+                            \App\Enums\Role::Finance,
+                        ) ?? false;
+                    @endphp
                     @forelse ($student->guardians as $guardian)
                         <div class="flex items-center justify-between py-2 border-b border-base-200 last:border-0">
                             <div>
@@ -392,6 +400,19 @@ class extends Component {
                                         — {{ to_persian_digits($guardian->mobile) }}
                                     @endif
                                 </div>
+                                @if ($guardian->hasBankDetails())
+                                    <div class="text-xs mt-1 space-y-0.5">
+                                        @if ($guardian->bank_name)
+                                            <div>بانک: {{ $guardian->bank_name }}</div>
+                                        @endif
+                                        @if ($guardian->account_number)
+                                            <div dir="ltr">حساب: {{ $showFullBank ? to_persian_digits($guardian->account_number) : $guardian->maskedAccountNumber() }}</div>
+                                        @endif
+                                        @if ($guardian->iban)
+                                            <div dir="ltr">شبا: {{ $showFullBank ? $guardian->iban : $guardian->maskedIban() }}</div>
+                                        @endif
+                                    </div>
+                                @endif
                             </div>
                             @if ($guardian->is_primary)
                                 <span class="badge badge-primary badge-sm">اصلی</span>

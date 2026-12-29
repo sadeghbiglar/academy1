@@ -74,6 +74,11 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->middleware('role:admin,deputy,teacher')
         ->name('students.transcript.pdf');
 
+    // پیگیری غیبت‌های زیر آستانه (شماره 95): مدیر، معاون، دبیر (فقط دورهٔ خودش)
+    Route::livewire('/attendance/follow-ups', 'pages::attendance.follow-ups')
+        ->middleware('role:admin,deputy,teacher')
+        ->name('attendance.follow-ups');
+
     // لیست کلاسی دوره (شماره 93): صفحه، CSV، چاپ و PDF؛ دبیر فقط دورهٔ خودش
     Route::livewire('/courses/{course}/roster', 'pages::courses.roster')
         ->middleware('role:admin,deputy,teacher')

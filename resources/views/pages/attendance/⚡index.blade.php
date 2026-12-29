@@ -154,7 +154,12 @@ class extends Component
 }
 ?>
 <div>
-    <h1 class="text-2xl font-bold mb-4">{{ $this->title }}</h1>
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h1 class="text-2xl font-bold">{{ $this->title }}</h1>
+        @if (auth()->user()?->hasRole(\App\Enums\Role::Admin, \App\Enums\Role::SuperAdmin, \App\Enums\Role::Deputy, \App\Enums\Role::Teacher))
+            <a href="{{ route('attendance.follow-ups') }}" class="btn btn-sm btn-outline">پیگیری غیبت‌های زیر آستانه</a>
+        @endif
+    </div>
 
     <div class="bg-base-100 rounded-box shadow p-4 mb-6 grid sm:grid-cols-2 gap-3 items-end">
         <x-select label="دوره" wire:model.live="course_id"

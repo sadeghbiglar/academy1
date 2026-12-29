@@ -5,6 +5,7 @@ use App\Enums\CourseStatus;
 use App\Enums\EnrollmentStatus;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
+use App\Models\GradeLevel;
 use App\Models\Subject;
 use App\Models\Teacher;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,8 @@ class extends Component {
 
     public string $statusFilter = '';
 
+    public string $gradeLevelFilter = '';
+
     public bool $showCreateModal = false;
 
     // فرم ایجاد. رشته‌ها نگه داشته می‌شوند چون کاربر تایپ می‌کند؛ تبدیل عدد در
@@ -33,6 +36,9 @@ class extends Component {
     public string $new_title = '';
     public string $new_code = '';
     public string $new_subject_id = '';
+
+    /** پایهٔ تحصیلی دوره (شماره 94)؛ خالی یعنی از پایهٔ درس ارث می‌برد. */
+    public string $new_grade_level_id = '';
     public string $new_teacher_id = '';
     public string $new_capacity = '';
     public string $new_session_count = '';
@@ -51,6 +57,7 @@ class extends Component {
         ['key' => 'row_number', 'label' => '#'],
         ['key' => 'title', 'label' => 'عنوان'],
         ['key' => 'subject', 'label' => 'درس'],
+        ['key' => 'grade_level', 'label' => 'پایه'],
         ['key' => 'teacher', 'label' => 'استاد'],
         ['key' => 'capacity', 'label' => 'ظرفیت'],
         ['key' => 'base_fee', 'label' => 'شهریه'],
@@ -69,9 +76,14 @@ class extends Component {
         $this->resetPage();
     }
 
+    public function updatedGradeLevelFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function clearFilters(): void
     {
-        $this->reset(['search', 'statusFilter']);
+        $this->reset(['search', 'statusFilter', 'gradeLevelFilter']);
     }
 
     public function createCourse(): void
@@ -81,6 +93,7 @@ class extends Component {
                 'new_title' => ['required', 'string', 'min:3', 'max:255'],
                 'new_code' => ['nullable', 'string', 'max:30', Rule::unique('courses', 'code')],
                 'new_subject_id' => ['required', 'integer', Rule::exists('subjects', 'id')],
+                'new_grade_level_id' => ['nullable', 'integer', Rule::exists('grade_levels', 'id')],
                 'new_teacher_id' => ['nullable', 'integer', Rule::exists('teachers', 'id')],
                 'new_capacity' => ['required', 'integer', 'min:0', 'max:1000'],
                 'new_session_count' => ['required', 'integer', 'min:0', 'max:500'],
@@ -95,6 +108,7 @@ class extends Component {
                 'new_title' => 'عنوان',
                 'new_code' => 'کد دوره',
                 'new_subject_id' => 'درس',
+                'new_grade_level_id' => 'پایه',
                 'new_teacher_id' => 'استاد',
                 'new_capacity' => 'ظرفیت',
                 'new_session_count' => 'تعداد جلسات',
@@ -112,6 +126,7 @@ class extends Component {
             'title' => $this->new_title,
             'code' => $this->new_code === '' ? null : $this->new_code,
             'subject_id' => (int) $this->new_subject_id,
+            'grade_level_id' => $this->new_grade_level_id === '' ? null : (int) $this->new_grade_level_id,
             'teacher_id' => $this->new_teacher_id === '' ? null : (int) $this->new_teacher_id,
 
             'capacity' => (int) $this->new_capacity,
@@ -135,7 +150,7 @@ class extends Component {
     public function resetCreateForm(): void
     {
         $this->reset([
-            'new_title', 'new_code', 'new_subject_id', 'new_teacher_id',
+            'new_title', 'new_code', 'new_subject_id', 'new_grade_level_id', 'new_teacher_id',
             'new_capacity', 'new_session_count', 'new_session_duration',
             'new_base_fee', 'new_starts_at', 'new_billing_cycle', 'new_billing_installments',
         ]);
@@ -248,6 +263,7 @@ class extends Component {
         $this->new_title = $course->title;
         $this->new_code = $course->code ?? '';
         $this->new_subject_id = (string) $course->subject_id;
+        $this->new_grade_level_id = $course->grade_level_id ? (string) $course->grade_level_id : '';
         $this->new_teacher_id = $course->teacher_id ? (string) $course->teacher_id : '';
         $this->new_capacity = (string) $course->capacity;
         $this->new_session_count = (string) $course->session_count;
@@ -277,6 +293,7 @@ class extends Component {
                     Rule::unique('courses', 'code')->ignore($this->editingCourseId),
                 ],
                 'new_subject_id' => ['required', 'integer', Rule::exists('subjects', 'id')],
+                'new_grade_level_id' => ['nullable', 'integer', Rule::exists('grade_levels', 'id')],
                 'new_teacher_id' => ['nullable', 'integer', Rule::exists('teachers', 'id')],
                 'new_capacity' => ['required', 'integer', 'min:0', 'max:1000'],
                 'new_session_count' => ['required', 'integer', 'min:0', 'max:500'],
@@ -291,6 +308,7 @@ class extends Component {
                 'new_title' => 'عنوان',
                 'new_code' => 'کد دوره',
                 'new_subject_id' => 'درس',
+                'new_grade_level_id' => 'پایه',
                 'new_teacher_id' => 'استاد',
                 'new_capacity' => 'ظرفیت',
                 'new_session_count' => 'تعداد جلسات',
@@ -306,6 +324,7 @@ class extends Component {
             'title' => $this->new_title,
             'code' => $this->new_code === '' ? null : $this->new_code,
             'subject_id' => (int) $this->new_subject_id,
+            'grade_level_id' => $this->new_grade_level_id === '' ? null : (int) $this->new_grade_level_id,
             'teacher_id' => $this->new_teacher_id === '' ? null : (int) $this->new_teacher_id,
             'capacity' => (int) $this->new_capacity,
             'session_count' => (int) $this->new_session_count,
@@ -341,6 +360,15 @@ class extends Component {
     }
 
     #[Computed]
+    public function gradeLevelOptions(): array
+    {
+        return GradeLevel::query()->active()->ordered()
+            ->get(['id', 'name'])
+            ->map(fn (GradeLevel $level) => ['id' => $level->id, 'name' => $level->name])
+            ->all();
+    }
+
+    #[Computed]
     public function teacherOptions(): array
     {
         return Teacher::query()->orderBy('first_name')->get(['id', 'first_name', 'last_name'])
@@ -352,7 +380,7 @@ class extends Component {
     public function courses()
     {
         $courses = Course::query()
-            ->with(['subject', 'teacher'])
+            ->with(['subject.gradeLevel', 'gradeLevel', 'teacher'])
             ->when($this->search !== '', function ($query) {
                 // نام درس و استاد هم قابل جست‌وجوست، از راه رابطه — وگرنه عنوانی که
                 // کاربر می‌زند در خودِ ردیف دوره نیست
@@ -367,6 +395,19 @@ class extends Component {
                 });
             })
             ->when($this->statusFilter !== '', fn ($query) => $query->where('status', $this->statusFilter))
+            ->when($this->gradeLevelFilter !== '', function ($query) {
+                $levelId = (int) $this->gradeLevelFilter;
+
+                // پایهٔ خود دوره، یا اگر تعیین نشده پایهٔ درسش؛ چون نمایش هم همین
+                // ترتیب را دارد، فیلتر با چیزی که کاربر می‌بیند یکی است
+                $query->where(function ($inner) use ($levelId) {
+                    $inner->where('grade_level_id', $levelId)
+                        ->orWhere(function ($fallback) use ($levelId) {
+                            $fallback->whereNull('grade_level_id')
+                                ->whereHas('subject', fn ($subject) => $subject->where('grade_level_id', $levelId));
+                        });
+                });
+            })
 
             // ترتیب قطعی. بدون orderBy، MySQL ردیف‌ها را به هر ترتیبی برمی‌گرداند و
             // صفحه‌بندی تکرار یا رد می‌کند.

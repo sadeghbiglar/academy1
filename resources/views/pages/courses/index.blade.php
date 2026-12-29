@@ -19,7 +19,7 @@
 
     <div class="card bg-base-100 shadow mb-4">
         <div class="card-body py-4">
-            <div class="grid gap-3 md:grid-cols-3">
+            <div class="grid gap-3 md:grid-cols-4">
                 <x-input
                     label="جست‌وجو"
                     wire:model.live.debounce.300ms="search"
@@ -32,6 +32,14 @@
                     option-value="id"
                     option-label="name"
                     placeholder="همهٔ وضعیت‌ها" />
+
+                <x-select
+                    label="پایه"
+                    wire:model.live="gradeLevelFilter"
+                    :options="$this->gradeLevelOptions"
+                    option-value="id"
+                    option-label="name"
+                    placeholder="همهٔ پایه‌ها" />
 
                 <div class="flex items-end">
                     <x-button
@@ -52,14 +60,14 @@
                 <h3 class="text-lg font-bold">دوره‌ای پیدا نشد</h3>
 
                 <p class="text-sm opacity-60 mt-2">
-                    @if ($search || $statusFilter)
+                    @if ($search || $statusFilter || $gradeLevelFilter)
                         دوره‌ای با این فیلترها پیدا نشد.
                     @else
                         هنوز هیچ دوره‌ای ثبت شده است.
                     @endif
                 </p>
 
-                @if ($search || $statusFilter)
+                @if ($search || $statusFilter || $gradeLevelFilter)
                     <x-button
                         label="پاک کردن فیلترها"
                         icon="o-x-mark"
@@ -78,6 +86,10 @@
 
                     @scope('cell_subject', $course)
                         {{ $course->subject?->name ?? '—' }}
+                    @endscope
+
+                    @scope('cell_grade_level', $course)
+                        {{ $course->gradeLevel?->name ?? $course->subject?->gradeLevel?->name ?? '—' }}
                     @endscope
 
                     @scope('cell_teacher', $course)
@@ -390,6 +402,11 @@
                           option-value="id" option-label="name"
                           placeholder="انتخاب درس" error="new_subject_id" />
 
+                <x-select label="پایه (اختیاری؛ خالی یعنی پایهٔ درس)" wire:model="new_grade_level_id"
+                          :options="$this->gradeLevelOptions()"
+                          option-value="id" option-label="name"
+                          placeholder="بدون پایهٔ اختصاصی" error="new_grade_level_id" />
+
                 <x-select label="استاد" wire:model="new_teacher_id"
                           :options="$this->teacherOptions()"
                           option-value="id" option-label="name"
@@ -447,6 +464,11 @@
                           :options="$this->subjectOptions()"
                           option-value="id" option-label="name"
                           placeholder="انتخاب درس" error="new_subject_id" />
+
+                <x-select label="پایه (اختیاری؛ خالی یعنی پایهٔ درس)" wire:model="new_grade_level_id"
+                          :options="$this->gradeLevelOptions()"
+                          option-value="id" option-label="name"
+                          placeholder="بدون پایهٔ اختصاصی" error="new_grade_level_id" />
 
                 <x-select label="استاد" wire:model="new_teacher_id"
                           :options="$this->teacherOptions()"

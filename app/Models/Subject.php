@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CourseStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -16,6 +17,7 @@ class Subject extends Model
         'name',
         'code',
         'grade_level',
+        'grade_level_id',
         'annual_hours',
         'description',
         'is_active',
@@ -39,6 +41,11 @@ class Subject extends Model
             'annual_hours' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function gradeLevel(): BelongsTo
+    {
+        return $this->belongsTo(GradeLevel::class);
     }
 
     public function courses(): HasMany

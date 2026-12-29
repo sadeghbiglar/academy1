@@ -6,7 +6,10 @@
 <div>
     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h1 class="text-2xl font-bold">{{ $this->title }}</h1>
-        <a href="{{ route('settings.messaging') }}" class="btn btn-sm btn-outline">تنظیمات پیامک و واتساپ</a>
+        <div class="flex gap-2">
+            <a href="{{ route('settings.grade-levels') }}" class="btn btn-sm btn-outline">پایه‌ها و مقاطع</a>
+            <a href="{{ route('settings.messaging') }}" class="btn btn-sm btn-outline">تنظیمات پیامک و واتساپ</a>
+        </div>
     </div>
 
     <p class="text-sm opacity-70 mb-4">

@@ -26,6 +26,7 @@ class Course extends Model
         'title',
         'code',
         'subject_id',
+        'grade_level_id',
         'teacher_id',
         'capacity',
         'session_count',
@@ -81,6 +82,11 @@ class Course extends Model
     public function resources(): HasMany
     {
         return $this->hasMany(CourseResource::class)->orderBy('id');
+    }
+
+    public function gradeLevel(): BelongsTo
+    {
+        return $this->belongsTo(GradeLevel::class);
     }
 
     public function subject(): BelongsTo

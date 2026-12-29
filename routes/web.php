@@ -143,6 +143,11 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->middleware('role:admin,deputy,teacher')
         ->name('schedule.sessions');
 
+    // پایه‌ها و مقاطع تحصیلی (شماره 94): فقط مدیر
+    Route::livewire('/settings/grade-levels', 'pages::settings.grade-levels')
+        ->middleware('role:admin')
+        ->name('settings.grade-levels');
+
     // تنظیمات پیامک و واتساپ (شماره 72): کلید API فقط با نقش مدیر
     Route::livewire('/settings/messaging', 'pages::settings.messaging')
         ->middleware('role:admin')

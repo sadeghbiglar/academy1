@@ -8,20 +8,20 @@
 
 این جدول از روی **کد و تست واقعی** نوشته شده، نه از روی نقشهٔ کار: هر ✅ با
 نام فایل یا تست و هر ❌ با غیابِ همان چیز در `grep`/`migrations` به‌دست آمده
-است. شاهدِ اجرایی: `php artisan test` → ۷۹۶ تست (۱۴۰۵/۱۰/۰۶).
+است. شاهدِ اجرایی: `php artisan test` → ۱۰۰۷ تست (۱۴۰۵/۱۰/۰۶).
 
 | بخش | وضعیت | شاهد / باقی‌مانده |
 |---|---|---|
 | ۱. احراز هویت و کاربران | ⚠️ | ورود/خروج، «مرا به خاطر بسپار» (`AuthController::attempt($credentials, $remember)`)، نقش‌ها (`RoleAccessTest`)، audit log با IP و قبل/بعد (`activity_logs`، `ActivityLogTest`) ✅ — **عکس پروفایل** (#76)، **رمز موقت و صفحهٔ واقعی کاربران** (#77، #84) ✅؛ **سوپر ادمین و مرز اختیارات مدیران** (#85) ✅؛ **نقش دانش‌آموز و پرتال شخصی** (#86) ✅؛ **نقش کارمند** (#87) ✅؛ **صفحهٔ ثبت‌نام‌ها** (#92) ✅؛ **بازیابی رمز و سیاست رمز قوی** (#82) ✅؛ **صفحه‌های هزینه‌ها و تخفیف‌ها** (#81) ✅ |
-| ۲. اطلاعات پایه | ✅ | اطلاعات آموزشگاه در `settings`، بازهٔ واقعی سال/ترم در جدول `academic_terms` (#66) و **تعطیلات رسمی** در جدول `holidays` با نمایش در تقویم ماه (#65) |
-| ۳. دانش‌آموزان | ✅ | `students` + `student_profiles` + `guardians` + `documents` + `disciplines`؛ کد ملی با قاعدهٔ الگوریتمی `IranianNationalCode`؛ کارنامهٔ چاپی (`TranscriptTest`) |
+| ۲. اطلاعات پایه | ✅ | اطلاعات آموزشگاه در `settings`، بازهٔ واقعی سال/ترم (`academic_terms`، #66)، **تعطیلات رسمی** (`holidays`، #65)، **پایه‌ها و مقاطع** (`grade_levels` با اتصال به درس/دوره و فیلتر فهرست دوره‌ها، `GradeLevelTest`، #94) |
+| ۳. دانش‌آموزان | ✅ | `students` + `student_profiles` + `guardians` + `documents` + `disciplines`؛ کد ملی با قاعدهٔ الگوریتمی `IranianNationalCode`؛ کارنامهٔ چاپی (`TranscriptTest`)؛ **روستر دوره** با CSV/چاپ/PDF و محدودیت دبیر (`CourseRosterTest`، #93) |
 | ۴. اساتید | ✅ | پرونده، تخصص و سوابق (`teacher_profiles`/`teacher_subjects`/`teacher_experiences`)، حقوق با اضافه‌کار و کسوراتِ بیمه/مالیات (`payrolls`)، حضور و غیاب اساتید (`teacher_attendances`، #67)، ارزیابی عملکرد با پنج معیار و تاریخچه (`teacher_evaluations`، `TeacherEvaluationTest`، #68) |
 | ۵. دروس و دوره‌ها | ✅ | `subjects`، `courses` (ظرفیت، شهریهٔ پایه، وضعیت، الگوی شهریه)، `class_sessions`، `course_chapters` + `course_resources` (سرفصل/منابع با صفحهٔ `courses.curriculum`، #69) |
 | ۶. ثبت‌نام و انتخاب واحد | ✅ | `course_enrollments` با لیست انتظار (`EnrollmentTest`)، واجدیت پایه (`EnrollmentEligibility`)، شهریهٔ نهاییِ تخفیف‌خورده (`CourseEnrollment`) |
 | ۷. زمان‌بندی کلاس‌ها | ✅ | تقویم هفتگی شمسی و تعارض‌یابی سخت‌گیرانه (`ScheduleCalendarTest`, `ConflictDetectorTest`)، اتاق‌های دارای گنجایش (`rooms`)، جلسهٔ جبرانی و تغییر اتاق/زمان با تاریخچه (`session_changes`, `SessionSchedulingTest`, #70) |
-| ۸. حضور و غیاب | ✅ | `attendances` با چهار وضعیت، آستانهٔ هشدار (`AttendanceThreshold`) و درصد حضور (`AttendanceTest`, `AttendanceSheetTest`) |
+| ۸. حضور و غیاب | ✅ | `attendances` با چهار وضعیت، آستانهٔ هشدار (`AttendanceThreshold`) و درصد حضور (`AttendanceTest`, `AttendanceSheetTest`)؛ **پیگیری غیبت و ثبت اقدام** (`attendance_follow_ups`، `AttendanceFollowUpTest`، #95) |
 | ۹. نمرات و ارزیابی | ✅ | `grades` با انواع نمره، میانگین وزنی و رتبه‌بندیِ هم‌ارز (`WeightedAverage`)، ریزنمرات و کارنامه (`GradeTest`, `TranscriptTest`) |
-| ۱۰. مالی | ⚠️ | فاکتورِ شماره‌دار، تخفیف، اقساط، پرداخت و رسید چاپی (`InvoiceTest`, `InstallmentTest`, `PaymentFormTest`, `FinancePageTest`) ✅ — **یادآوری پیامکی/واتساپ** ندارد ❌ |
+| ۱۰. مالی | ⚠️ | فاکتورِ شماره‌دار، تخفیف، اقساط، پرداخت و رسید چاپی (`InvoiceTest`, `InstallmentTest`, `PaymentFormTest`, `FinancePageTest`) ✅ — **یادآوری پیامکی/واتساپ بدهی** (`debt_reminders`, `MessagingSender`, #71) ✅ |
 | ۱۱. هزینه‌ها و سود | ⚠️ | `expenses` و صورت سود و زیان با بازهٔ شمسی (`ProfitAndLossTest`) ✅ — **نمودار درآمد/هزینه** ندارند ❌ (`BalanceReport` فقط وصولی و بدهکاران است) |
 | ۱۲. گزارش‌ها | ✅ | آموزشی، وصولی، سود و زیان، انضباطی، ساعت استاد — همه با بازهٔ شمسی و خروجی **XLSX** (`ExportService`، `ReportExportTest`) ✅ — خروجی **CSV** (`ExportService::csv`، #90) و **فایل واقعی PDF** با dompdf و فونت Vazirmatn برای فاکتور/رسید/کارنامه (`PdfGenerator`، `PdfDownloadTest`، #75) ✅ |
 | ۱۳. داشبورد | ✅ | کارت‌های کلیدی، نمودارهای Chart.js (ثبت‌نام، درآمد/هزینهٔ ۱۲ ماه، حضور هفته) و «کارهای امروز»/اعلان‌ها با محاسبهٔ شمسی (`DashboardReport`, `DashboardPageTest`) |

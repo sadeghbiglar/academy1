@@ -68,6 +68,14 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->middleware('role:admin,deputy,teacher')
         ->name('students.transcript.print');
 
+    Route::get('/students/{student}/transcript/pdf', [TranscriptController::class, 'pdfStudent'])
+        ->middleware('role:admin,deputy,teacher')
+        ->name('students.transcript.pdf');
+
+    Route::get('/courses/{course}/transcript/pdf', [TranscriptController::class, 'pdfCourse'])
+        ->middleware('role:admin,deputy,teacher')
+        ->name('courses.transcript.pdf');
+
     // ثبت‌نام‌ها و صف انتظار: همان نقش‌های پذیرش/کارمند و مدیر/معاون
     Route::livewire('/enrollments', 'pages::enrollments.index')
         ->middleware('role:admin,deputy,staff,reception')
@@ -152,6 +160,15 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
     Route::get('/finance/payments/{payment}/receipt', [FinanceController::class, 'printReceipt'])
         ->middleware('role:admin,finance,staff,reception')
         ->name('finance.receipt.print');
+
+    // دانلود فایل واقعی PDF (شماره 75) — همان نقش‌های چاپ
+    Route::get('/finance/invoices/{invoice}/pdf', [FinanceController::class, 'pdfInvoice'])
+        ->middleware('role:admin,finance,staff,reception')
+        ->name('finance.invoice.pdf');
+
+    Route::get('/finance/payments/{payment}/receipt/pdf', [FinanceController::class, 'pdfReceipt'])
+        ->middleware('role:admin,finance,staff,reception')
+        ->name('finance.receipt.pdf');
 
     // هزینه‌ها و تخفیف‌ها (شماره 81): صفحهٔ مدیریت مالی؛ فقط مدیر و امور مالی
     Route::livewire('/finance/expenses', 'pages::expenses.index')

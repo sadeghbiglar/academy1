@@ -6,6 +6,7 @@
     <div class="flex items-center gap-2 mb-4">
         <a href="{{ route('finance.index') }}" class="btn btn-sm btn-ghost">بازگشت به فاکتورها</a>
         <span class="text-sm opacity-60">{{ $invoice->number }}</span>
+        <a href="{{ route('finance.invoice.pdf', $invoice) }}" class="btn btn-sm btn-primary">دانلود PDF</a>
         <a href="{{ route('finance.invoice.print', $invoice) }}" class="btn btn-sm" target="_blank">
             فاکتور چاپی
         </a>

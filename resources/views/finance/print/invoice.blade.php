@@ -43,6 +43,7 @@
 <body>
     <div class="no-print" style="margin-bottom: 10px;">
         <button onclick="window.print()">چاپ</button>
+        <a href="{{ route('finance.invoice.pdf', $invoice) }}">دانلود فایل PDF</a>
     </div>
 
     <div class="head">

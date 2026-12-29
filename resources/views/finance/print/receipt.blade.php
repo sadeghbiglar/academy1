@@ -36,6 +36,7 @@
 <body>
     <div class="no-print center" style="margin-bottom: 6px;">
         <button onclick="window.print()">چاپ</button>
+        <a href="{{ route('finance.receipt.pdf', $payment) }}">دانلود فایل PDF</a>
     </div>
 
     <div class="center">

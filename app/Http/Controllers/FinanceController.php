@@ -7,8 +7,10 @@ use App\Enums\PaymentMethod;
 use App\Models\ActivityLog;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Services\PdfGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 /**
@@ -125,5 +127,28 @@ class FinanceController extends Controller
         return view('finance.print.receipt', [
             'payment' => $payment->load(['invoice.student', 'invoice.course', 'user']),
         ]);
+    }
+
+    /** دانلود واقعی فایل PDF فاکتور (شماره 75). */
+    public function pdfInvoice(Invoice $invoice, PdfGenerator $pdf): Response
+    {
+        return $pdf->download(
+            'finance.print.invoice',
+            [
+                'invoice' => $invoice->load(['student', 'course', 'payments.user', 'installments']),
+                'issuedBy' => auth()->user(),
+            ],
+            'invoice-'.$invoice->number.'.pdf',
+        );
+    }
+
+    /** دانلود واقعی فایل PDF رسید پرداخت (شماره 75). */
+    public function pdfReceipt(Payment $payment, PdfGenerator $pdf): Response
+    {
+        return $pdf->download(
+            'finance.print.receipt',
+            ['payment' => $payment->load(['invoice.student', 'invoice.course', 'user'])],
+            'receipt-'.$payment->id.'.pdf',
+        );
     }
 }

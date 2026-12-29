@@ -55,9 +55,7 @@
 <body>
     <div class="no-print" style="margin-bottom: 10px; display: flex; gap: 8px;">
         <button onclick="window.print()">چاپ</button>
-        <button onclick="window.print()" title="در پنجرهٔ چاپ مرورگر «ذخیره به‌صورت PDF» را انتخاب کنید">
-            ذخیره به‌صورت PDF
-        </button>
+        <a href="{{ route('courses.transcript.pdf', $doc['course']) }}">دانلود فایل PDF</a>
     </div>
 
     <div class="head">

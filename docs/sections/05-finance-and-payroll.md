@@ -114,3 +114,29 @@
   الگو، قسطی‌شدن once، ماه شمسی و سررسید اول ماه، جلسه‌ای، نادیده‌گرفتن
   Pending/Waitlisted/Cancelled/بدون الگو، تاریخ آینده، دستور با تاریخ شمسی و
   رد تاریخ میلادی، ذخیره/بارگذاری تنظیمات در فرم دوره.
+
+## دانلود واقعی فایل PDF (شماره 75)
+پیش از این «PDF» فقط نمای چاپ مرورگر بود (R4/R5)؛ حالا چهار مسیر فایل PDF
+واقعی برمی‌گردانند و دکمهٔ «دانلود فایل PDF» در نوار ابزار تمام viewهای چاپی و
+صفحه‌های مربوط قرار گرفت:
+
+| مسیر | نام | مجوز | خروجی |
+|---|---|---|---|
+| `/finance/invoices/{invoice}/pdf` | `finance.invoice.pdf` | `admin,finance,staff,reception` | `invoice-{number}.pdf` |
+| `/finance/payments/{payment}/receipt/pdf` | `finance.receipt.pdf` | همان نقش‌ها | `receipt-{id}.pdf` |
+| `/students/{student}/transcript/pdf` | `students.transcript.pdf` | `admin,deputy,teacher` | `transcript-{id}.pdf` |
+| `/courses/{course}/transcript/pdf` | `courses.transcript.pdf` | `admin,deputy,teacher` | `course-transcript-{id}.pdf` |
+
+- `App\Services\PdfGenerator`: `dompdf/dompdf` را با `enable_remote=false`،
+  `chroot=base_path()` و فونت بسته‌شدهٔ **Vazirmatn** (`resources/fonts/`،
+  Regular/Bold + مجوز OFL) اجرا می‌کند؛ `@font-face { src: local(...) }` در
+  viewهای چاپی را به مسیر واقعی فونت تبدیل می‌کند تا حروف فارسی در محیط بدون
+  فونت سیستمی هم embed شوند (`/FontFile2` در PDF).
+- `html()` همچنین `direction: rtl` و مخفی‌کردن `.no-print` را تضمین
+  می‌کند تا نوار دکمه‌ها وارد سند نشود؛ `download()` هدرهای
+  `Content-Type: application/pdf` و `Content-Disposition: attachment` می‌دهد.
+- مجوزها دقیقاً همان مسیرهای چاپ‌اند (دبیر و معاون به فاکتور/رسید، امور مالی و
+  پذیرش به کارنامه دسترسی ندارند).
+- تست‌ها: `tests/Feature/PdfDownloadTest.php` (۶ تست، ۸۲ assert) — چهار سند،
+  هدرها و امضای `%PDF-`، فونت embedشده، مجوزها، لینک‌های ابزار چاپ و جایگزینی
+  `@font-face`.

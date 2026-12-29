@@ -111,6 +111,12 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->middleware('role:admin,deputy,teacher')
         ->name('schedule.sessions');
 
+    // ارزیابی عملکرد اساتید (شماره 68): مدیر و معاون؛ دبیر ارزیابی خودش را
+    // نمی‌بیند و ثبت نمی‌کند.
+    Route::livewire('/teachers/evaluations', 'pages::teachers.evaluations.index')
+        ->middleware('role:admin,deputy')
+        ->name('teachers.evaluations');
+
     // اساتید و حقوق: فقط مدیر و معاون. امور مالی دسترسی ندارد چون حقوق
     // همان‌جاست و دبیر نباید لیست حقوق را ببیند.
     Route::livewire('/teachers', 'pages::teachers.index')

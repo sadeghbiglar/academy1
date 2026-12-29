@@ -85,6 +85,20 @@ class Teacher extends Model
         return $this->hasMany(Course::class);
     }
 
+    /** ارزیابی‌های عملکرد، تازه‌ترین اول (شماره 68). */
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(TeacherEvaluation::class)->orderByDesc('evaluated_at')->orderByDesc('id');
+    }
+
+    /** میانگین همهٔ ارزیابی‌ها؛ null یعنی هنوز ارزیابی نشده. */
+    public function averageEvaluationScore(): ?float
+    {
+        $average = $this->evaluations()->avg('overall_score');
+
+        return $average === null ? null : round((float) $average, 2);
+    }
+
     /** آخرین سابقهٔ شروع‌شده — همان چیزی که روی کارت استاد «سابقهٔ فعلی» است. */
     public function currentExperience(): ?TeacherExperience
     {

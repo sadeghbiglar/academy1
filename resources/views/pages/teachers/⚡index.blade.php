@@ -219,6 +219,25 @@ class extends Component
         return TeacherAttendance::summaryFor(Teacher::find($this->viewingTeacherId));
     }
 
+    /**
+     * تاریخچهٔ ارزیابی عملکرد استادِ در حال مشاهده (شماره 68).
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, \App\Models\TeacherEvaluation>
+     */
+    #[Computed]
+    public function viewedTeacherEvaluations()
+    {
+        if ($this->viewingTeacherId === null) {
+            return collect();
+        }
+
+        return \App\Models\TeacherEvaluation::query()
+            ->where('teacher_id', $this->viewingTeacherId)
+            ->with(['evaluator', 'items'])
+            ->latestFirst()
+            ->get();
+    }
+
     // ── حذف ─────────────────────────────────────────────────
 
     public function confirmDelete(int $id): void
@@ -560,10 +579,45 @@ class extends Component
                     </div>
                 </div>
 
+                {{-- ارزیابی عملکرد (شماره 68): تاریخچه و میانگین --}}
+                <div class="text-sm border-t border-base-200 pt-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="opacity-60">ارزیابی عملکرد</span>
+                        <span class="flex gap-1">
+                            <a href="{{ route('teachers.evaluations', ['teacher' => $teacher->id]) }}" class="btn btn-xs btn-ghost">تاریخچه</a>
+                            <a href="{{ route('teachers.evaluations', ['teacher' => $teacher->id]) }}" class="btn btn-xs btn-outline">ثبت ارزیابی</a>
+                        </span>
+                    </div>
+
+                    @php($teacherEvaluations = $this->viewedTeacherEvaluations)
+                    @if ($teacherEvaluations->isEmpty())
+                        <p class="opacity-60 text-xs">هنوز ارزیابی‌ای برای این استاد ثبت نشده است.</p>
+                    @else
+                        <p class="mb-2">
+                            میانگین کل:
+                            <span class="font-bold">{{ $teacher->averageEvaluationScore() === null ? '—' : to_persian_digits(number_format($teacher->averageEvaluationScore(), 2)) }} از ۵</span>
+                            <span class="opacity-60">({{ to_persian_digits($teacherEvaluations->count()) }} ارزیابی)</span>
+                        </p>
+                        <ul class="space-y-1">
+                            @foreach ($teacherEvaluations as $evaluation)
+                                <li class="flex flex-wrap items-center gap-2 border-b border-base-200 last:border-0 py-1">
+                                    <span class="badge badge-sm">{{ to_persian_digits(number_format((float) $evaluation->overall_score, 2)) }}</span>
+                                    <span>{{ to_persian_digits($evaluation->dateJalali()) }}</span>
+                                    <span class="opacity-60 text-xs">ارزیاب: {{ $evaluation->evaluatorName() }}</span>
+                                    @if ($evaluation->summary)
+                                        <span class="opacity-60 text-xs">— {{ \Illuminate\Support\Str::limit($evaluation->summary, 60) }}</span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+
             </div>
         @endif
 
         <x-slot:actions>
+            <a href="{{ route('teachers.evaluations', ['teacher' => $viewingTeacherId]) }}" class="btn btn-sm btn-outline">تاریخچهٔ ارزیابی‌ها</a>
             <x-button
                 label="ویرایش"
                 icon="o-pencil"

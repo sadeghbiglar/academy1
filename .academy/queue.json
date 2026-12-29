@@ -14,6 +14,7 @@
     "one_issue_per_commit": true
   },
   "done": [
+    68,
     67,
     70,
     69,
@@ -81,11 +82,7 @@
     9,
     41
   ],
-  "in_progress": {
-    "issue": 68,
-    "title": "ارزیابی عملکرد استاد",
-    "why": "پس از #67 منطقی‌تر است"
-  },
+  "in_progress": null,
   "next": [
     {
       "issue": 75,

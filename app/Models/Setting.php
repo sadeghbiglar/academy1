@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\MessagingMode;
+use App\Enums\MessagingProvider;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -37,11 +39,31 @@ class Setting extends Model
 
     public const TERM = 'academic.term';
 
-    // ── پشتیبان‌گیری ──────────────────────────────────────
+    // ── پیامک و واتساپ (شماره 72؛ فقطمدیر) ─────────────
 
     public const BACKUP_PATH = 'system.backup_path';
 
     public const BACKUP_KEEP = 'system.backup_keep';
+
+    // ── پیامک و واتساپ (شماره 72؛ کلید فقط با نقش مدیر) ─────────
+
+    public const MESSAGING_PROVIDER = 'messaging.provider';
+
+    public const MESSAGING_MODE = 'messaging.mode';
+
+    public const MESSAGING_API_KEY = 'messaging.api_key';
+
+    public const MESSAGING_SENDER = 'messaging.sender';
+
+    public const MESSAGING_WEBHOOK_URL = 'messaging.webhook_url';
+
+    public const MESSAGING_SMS_ENABLED = 'messaging.sms_enabled';
+
+    public const MESSAGING_WHATSAPP_ENABLED = 'messaging.whatsapp_enabled';
+
+    public const MESSAGING_LAST_TEST_AT = 'messaging.last_test_at';
+
+    public const MESSAGING_LAST_TEST_RESULT = 'messaging.last_test_result';
 
     /** تعداد پیش‌فرض نسخه‌های نگهداری‌شده اگر مدیر تنظیم نکرده باشد. */
     public const BACKUP_KEEP_DEFAULT = 14;
@@ -56,6 +78,59 @@ class Setting extends Model
     public static function put(string $key, ?string $value, string $group = 'general'): self
     {
         return static::updateOrCreate(['key' => $key], ['value' => $value, 'group' => $group]);
+    }
+
+    public static function messagingProvider(): MessagingProvider
+    {
+        return MessagingProvider::tryFrom(static::get(self::MESSAGING_PROVIDER) ?? '')
+            ?? MessagingProvider::None;
+    }
+
+    public static function messagingMode(): MessagingMode
+    {
+        return MessagingMode::tryFrom(static::get(self::MESSAGING_MODE) ?? '')
+            ?? MessagingMode::Log;
+    }
+
+    public static function messagingApiKey(): ?string
+    {
+        $key = static::get(self::MESSAGING_API_KEY);
+
+        return $key === null || trim($key) === '' ? null : $key;
+    }
+
+    /** برای نمایش در UI: هرگز کلید کامل برگردانده نمی‌شود. */
+    public static function maskedMessagingApiKey(): ?string
+    {
+        $key = static::messagingApiKey();
+
+        if ($key === null) {
+            return null;
+        }
+
+        $tail = substr($key, -4);
+
+        return '••••••'.$tail;
+    }
+
+    public static function messagingSender(): ?string
+    {
+        return static::get(self::MESSAGING_SENDER);
+    }
+
+    public static function messagingWebhookUrl(): ?string
+    {
+        return static::get(self::MESSAGING_WEBHOOK_URL);
+    }
+
+    public static function smsEnabled(): bool
+    {
+        return static::get(self::MESSAGING_SMS_ENABLED) === '1';
+    }
+
+    public static function whatsappEnabled(): bool
+    {
+        return static::get(self::MESSAGING_WHATSAPP_ENABLED) === '1';
     }
 
     /** نام آموزشگاه برای سربرگ رسید. نبودنش نباید صفحه را خراب کند. */

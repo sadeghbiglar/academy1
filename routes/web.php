@@ -119,6 +119,11 @@ Route::middleware(['auth', 'must-change-password'])->group(function () {
         ->middleware('role:admin,deputy,teacher')
         ->name('schedule.sessions');
 
+    // تنظیمات پیامک و واتساپ (شماره 72): کلید API فقط با نقش مدیر
+    Route::livewire('/settings/messaging', 'pages::settings.messaging')
+        ->middleware('role:admin')
+        ->name('settings.messaging');
+
     // ارزیابی عملکرد اساتید (شماره 68): مدیر و معاون؛ دبیر ارزیابی خودش را
     // نمی‌بیند و ثبت نمی‌کند.
     Route::livewire('/teachers/evaluations', 'pages::teachers.evaluations.index')

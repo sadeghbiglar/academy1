@@ -4,7 +4,10 @@
 @endphp
 
 <div>
-    <h1 class="text-2xl font-bold mb-4">{{ $this->title }}</h1>
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h1 class="text-2xl font-bold">{{ $this->title }}</h1>
+        <a href="{{ route('settings.messaging') }}" class="btn btn-sm btn-outline">تنظیمات پیامک و واتساپ</a>
+    </div>
 
     <p class="text-sm opacity-70 mb-4">
         این تنظیمات در سربرگ فاکتور، رسید و خروجی‌های چاپی دیده می‌شوند.

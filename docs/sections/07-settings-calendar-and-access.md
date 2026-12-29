@@ -117,3 +117,33 @@ maryUI («Mary» و «Giovanna») را گرفت و فقط برای `admin` با�
 
 ## باقی‌مانده
 
+## تنظیمات پیامک و واتساپ (#72)
+صفحهٔ `/settings/messaging` (`settings.messaging`، کامپوننت
+`pages::settings.messaging`) با مجوز `role:admin` — فقط مدیر می‌تواند کلید
+درگاه را بخواند/بنویسد؛ اکشن‌های کامپوننت هم `canSee(Section::Settings)` چک
+می‌کنند و مسیرهای تنظیمات عمومی کلید را نشان نمی‌دهند.
+
+### کلیدها در `settings` (گروه `messaging`)
+`messaging.provider` (`App\Enums\MessagingProvider`: none/kavenegar/ghasedak/webhook)،
+`messaging.mode` (`App\Enums\MessagingMode`: log/http)، `messaging.api_key`،
+`messaging.sender`، `messaging.webhook_url`، `messaging.sms_enabled`،
+`messaging.whatsapp_enabled`، `messaging.last_test_at`،
+`messaging.last_test_result`. مدل `Setting` کمک‌روش‌های مربوط و
+`maskedMessagingApiKey()` («••••••XXXX») را فراهم می‌کند؛ کلید کامل هرگز در HTML
+یا لاگ فاش نمی‌شود.
+
+### سرویس `App\Services\MessagingGateway`
+- `status()`: وضعیت اتصال، سرویس، حالت، وجود کلید، کانال‌های فعال و آخرین
+  آزمایش (تاریخ شمسی) را برمی‌گرداند.
+- `send($to, $message, $channel)`: اعتبارسنجی موبایل ایران با ارقام فارسی،
+  بررسی فعال‌بودن کانال و درگاه. حالت **log** (پیش‌فرض) پیام را بدون تماس
+  بیرونی در لاگ ثبت می‌کند تا آزمایش ایمن و رایگان باشد؛ حالت **http** با کلید
+  API به پاسخ Kavenegar/Ghasedak/Webhook می‌رود و خطاهای شبکه/کد ناموفق را به
+  پیام فارسی تبدیل می‌کند.
+- `sendTest()`: ارسال آزمایشی + ثبت تاریخ و نتیجه در `settings`.
+
+### تست
+`tests/Feature/MessagingSettingsTest.php` (۷ تست، ۴۸ assert): مجوزها، ذخیره و
+عدم نشت کلید، حفظ کلید قبلی در صورت خالی‌ماندن فیلد، آزمایشی در حالت log و
+ثبت لاگ بدون کلید، رد شماره/کانال/کلید نامعتبر، ارسال واقعی با `Http::fakeSequence`
+و ثبت وضعیت اتصال.

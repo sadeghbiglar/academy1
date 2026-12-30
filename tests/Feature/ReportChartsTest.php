@@ -31,14 +31,18 @@ class ReportChartsTest extends TestCase
         $student = Student::factory()->create();
         $user = User::factory()->create();
         $invoice = Invoice::issue($student, Course::factory()->create(), 1000);
-        Payment::pay($invoice, 300, PaymentMethod::Cash, '2026-12-27');
-        Payment::pay($invoice, 200, PaymentMethod::Cash, '2026-12-28');
+
+        // تاریخ‌ها نسبت به امروز محاسبه می‌شوند، نه ثابت: بازهٔ «روزانه»
+        // ۱۴ روز منتهی به امروز است و شاخص ۱۲ یعنی دیروز. تاریخ مطلق
+        // با گذشتن روز می‌شکست (نگاه کن به شکست این تست در ۲۰۲۶/۱۲/۳۰).
+        Payment::pay($invoice, 300, PaymentMethod::Cash, now()->subDays(2)->toDateString());
+        Payment::pay($invoice, 200, PaymentMethod::Cash, now()->subDay()->toDateString());
         Expense::create([
             'user_id' => $user->id,
             'category' => ExpenseCategory::Utilities->value,
             'title' => 'قیمت برق',
             'amount' => 150,
-            'spent_at' => '2026-12-28',
+            'spent_at' => now()->subDay()->toDateString(),
         ]);
 
         $series = app(ReportCharts::class)->forRange('day');

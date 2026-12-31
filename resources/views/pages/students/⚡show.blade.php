@@ -359,7 +359,7 @@ class extends Component {
 
                 <div class="divider"></div>
 
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
                     <div>
                         <div class="opacity-60">کد ملی</div>
                         <div class="font-medium">{{ to_persian_digits($student->national_code ?? '—') }}</div>
@@ -371,6 +371,10 @@ class extends Component {
                     <div>
                         <div class="opacity-60">جنسیت</div>
                         <div class="font-medium">{{ $student->genderLabel() }}</div>
+                    </div>
+                    <div>
+                        <div class="opacity-60">پایهٔ تحصیلی</div>
+                        <div class="font-medium">{{ $student->gradeLevelLabel() }}</div>
                     </div>
                     <div>
                         <div class="opacity-60">شمارهٔ تماس</div>

@@ -36,9 +36,16 @@
   می‌کنند.
 - انضباط و مدارک از جستجوی بازهٔ شمسی پشتیبانی می‌کنند و خروجی CSV/Excel/PDF
   دارند (بخش ۶).
+- پایهٔ تحصیلی (#98): فیلد انتخاب «پایهٔ تحصیلی» در مودال ایجاد و ویرایش
+  (`new_grade_level_id` / `edit_grade_level_id`، فقط پایه‌های فعال)، ستون و فیلتر
+  «پایه» در فهرست و نمایش نام پایه در پرونده. ستون `students.grade_level_id`
+  (nullable) است و `Student::gradeLevelLabel()` نام پایه یا «—» می‌دهد؛ ورودیِ
+  نامعتبر پیش از ذخیره رد می‌شود و هرگز روی مقدار درستِ ثبت‌شده نمی‌نشیند.
+  همین پایه، ورودی واجدیت ثبت‌نام (`EnrollmentEligibility`) است.
 
 ## تست‌ها
 - `StudentمدیریتTest`, `StudentProfileTest`, `StudentProfilePageTest`
+- `StudentGradeLevelTest` (پایهٔ دانش‌آموز)
 - `DisciplineTest`, `TranscriptTest`, `AcademicReportTest`
 - `IranianCodeRulesTest` (واحد)
 

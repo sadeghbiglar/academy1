@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Gender;
+use App\Models\GradeLevel;
 use App\Rules\IranianNationalCode;
 use App\Models\Guardian;
 use App\Models\Student;
@@ -9,6 +10,7 @@ use Livewire\Attributes\Layout;
 use Mary\Traits\Toast;
 use Livewire\WithPagination;
 use Livewire\Attributes\Computed;
+use Illuminate\Validation\Rule;
 
 new #[Layout('layouts::academy')]
 class extends Component {
@@ -18,6 +20,8 @@ class extends Component {
 
     public string $search = '';
 
+    public string $gradeLevelFilter = '';
+
     // اطلاعات هویتی
     public string $first_name = '';
     public string $last_name = '';
@@ -25,6 +29,7 @@ class extends Component {
     public string $father_name = '';
     public string $birth_date = '';
     public string $gender = '';
+    public string $new_grade_level_id = '';
 
     // اطلاعات تماس
     public string $mobile = '';
@@ -57,6 +62,7 @@ class extends Component {
     public string $edit_father_name = '';
     public string $edit_birth_date = '';
     public string $edit_gender = '';
+    public string $edit_grade_level_id = '';
 
     // اطلاعات تماس
     public string $edit_mobile = '';
@@ -130,6 +136,7 @@ class extends Component {
                 'regex:/^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/',
             ],
             'gender' => ['required', Gender::rule()],
+            'new_grade_level_id' => ['nullable', 'integer', Rule::exists('grade_levels', 'id')],
 
             'mobile' => ['required', 'string', 'regex:/^09[0-9]{9}$/'],
             'phone' => ['nullable', 'string', 'max:20'],
@@ -171,6 +178,7 @@ class extends Component {
             'father_name' => $this->father_name,
             'birth_date' => miladi_date($this->birth_date),
             'gender' => $this->gender,
+            'grade_level_id' => $this->new_grade_level_id === '' ? null : (int) $this->new_grade_level_id,
 
             'mobile' => $this->mobile,
             'phone' => $this->phone,
@@ -199,6 +207,7 @@ class extends Component {
             'father_name',
             'birth_date',
             'gender',
+            'new_grade_level_id',
             'mobile',
             'phone',
             'email',
@@ -232,6 +241,7 @@ class extends Component {
         $this->edit_birth_date = jalali_date($student->birth_date) ?? '';
         // مقدار enum باید به اسکالر تبدیل شود؛ پراپرتی Livewire از نوع string است
         $this->edit_gender = $student->gender?->value ?? '';
+        $this->edit_grade_level_id = $student->grade_level_id ? (string) $student->grade_level_id : '';
 
         // اطلاعات تماس
         $this->edit_mobile = $student->mobile;
@@ -273,6 +283,7 @@ class extends Component {
                 'regex:/^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/',
             ],
             'edit_gender' => ['required', Gender::rule()],
+            'edit_grade_level_id' => ['nullable', 'integer', Rule::exists('grade_levels', 'id')],
 
             'edit_mobile' => ['required', 'string', 'regex:/^09[0-9]{9}$/'],
             'edit_phone' => ['nullable', 'string', 'max:20'],
@@ -307,6 +318,7 @@ class extends Component {
             'father_name' => $this->edit_father_name,
             'birth_date' => miladi_date($this->edit_birth_date),
             'gender' => $this->edit_gender,
+            'grade_level_id' => $this->edit_grade_level_id === '' ? null : (int) $this->edit_grade_level_id,
 
             'mobile' => $this->edit_mobile,
             'phone' => $this->edit_phone,
@@ -350,6 +362,7 @@ class extends Component {
             'edit_father_name',
             'edit_birth_date',
             'edit_gender',
+            'edit_grade_level_id',
 
             'edit_mobile',
             'edit_phone',
@@ -393,6 +406,7 @@ class extends Component {
         ['key' => 'full_name', 'label' => 'نام و نام خانوادگی'],
         ['key' => 'national_code', 'label' => 'کد ملی'],
         ['key' => 'gender', 'label' => 'جنسیت'],
+        ['key' => 'grade_level', 'label' => 'پایه'],
         ['key' => 'mobile', 'label' => 'موبایل'],
         ['key' => 'birth_date', 'label' => 'تاریخ تولد'],
         ['key' => 'created_at', 'label' => 'تاریخ ثبت'],
@@ -401,10 +415,28 @@ class extends Component {
     {
         $this->resetPage();
     }
+
+    /** فیلتر پایه صفحه را هم باید به اول برگرداند؛ وگرنه صفحهٔ ۳ خالی می‌ماند. */
+    public function updatedGradeLevelFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    /** گزینه‌های پایه برای فرم و فیلتر؛ فقط پایه‌های فعال، مثل فهرست دوره‌ها. */
+    #[Computed]
+    public function gradeLevelOptions(): array
+    {
+        return GradeLevel::query()->active()->ordered()
+            ->get(['id', 'name'])
+            ->map(fn (GradeLevel $level) => ['id' => $level->id, 'name' => $level->name])
+            ->all();
+    }
+
     #[Computed]
     public function students()
     {
         $students = Student::query()
+            ->with('gradeLevel')
             ->when($this->search !== '', function ($query) {
                 $query->where(function ($query) {
                     $query
@@ -413,6 +445,12 @@ class extends Component {
                         ->orWhere('mobile', 'like', '%' . $this->search . '%');
                 });
             })
+            // فیلتر پایه فقط پایهٔ ثبت‌شده را نشان می‌دهد؛ دانش‌آموزِ بدون پایه
+            // عمداً داخل این بازه نیست چون «پایهٔ X» انتخاب شده است نه «هر پایه‌ای»
+            ->when(
+                $this->gradeLevelFilter !== '',
+                fn ($query) => $query->where('grade_level_id', (int) $this->gradeLevelFilter),
+            )
             // Without a deterministic order MySQL may return rows in any order,
             // which makes paginate() repeat or skip rows across pages.
             ->orderByDesc('id')
@@ -498,6 +536,15 @@ class extends Component {
                         option-label="name"
                         placeholder="انتخاب جنسیت"
                         error="gender" />
+
+                    <x-select
+                        label="پایهٔ تحصیلی"
+                        wire:model="new_grade_level_id"
+                        :options="$this->gradeLevelOptions"
+                        option-value="id"
+                        option-label="name"
+                        placeholder="بدون پایه"
+                        error="new_grade_level_id" />
 
                 </div>
             </div>
@@ -678,6 +725,15 @@ class extends Component {
                         option-label="name"
                         placeholder="انتخاب جنسیت"
                         error="edit_gender" />
+
+                    <x-select
+                        label="پایهٔ تحصیلی"
+                        wire:model="edit_grade_level_id"
+                        :options="$this->gradeLevelOptions"
+                        option-value="id"
+                        option-label="name"
+                        placeholder="بدون پایه"
+                        error="edit_grade_level_id" />
 
                 </div>
             </div>
@@ -904,6 +960,13 @@ class extends Component {
                         </p>
                     </div>
 
+                    <div>
+                        <span class="text-sm opacity-60">پایهٔ تحصیلی</span>
+                        <p class="font-medium">
+                            {{ $student->gradeLevelLabel() }}
+                        </p>
+                    </div>
+
                 </div>
             </div>
 
@@ -1071,10 +1134,18 @@ class extends Component {
     <x-alert title="مدیریت دانش‌آموزان" description="در این بخش می‌توانید اطلاعات دانش‌آموزان آموزشگاه را مدیریت کنید."
         icon="o-information-circle" class="mb-6" />
 
-    <div class="mb-6">
+    <div class="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
 
         <x-input label="جستجوی دانش‌آموز" placeholder="نام، نام خانوادگی یا شماره موبایل..." icon="o-magnifying-glass"
-            wire:model.live="search" />
+            wire:model.live="search" class="md:col-span-2" />
+
+        <x-select
+            label="پایه"
+            wire:model.live="gradeLevelFilter"
+            :options="$this->gradeLevelOptions"
+            option-value="id"
+            option-label="name"
+            placeholder="همهٔ پایه‌ها" />
 
     </div>
 
@@ -1118,6 +1189,10 @@ class extends Component {
                     hover>
                     @scope('cell_gender', $student)
                     {{ $student->genderLabel() }}
+                    @endscope
+
+                    @scope('cell_grade_level', $student)
+                    {{ $student->gradeLevelLabel() }}
                     @endscope
 
                     @scope('cell_birth_date', $student)

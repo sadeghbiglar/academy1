@@ -8,6 +8,7 @@ use App\Rules\IranianNationalCode;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Validation\ValidationException;
@@ -23,6 +24,7 @@ class Student extends Model
         'father_name',
         'birth_date',
         'gender',
+        'grade_level_id',
         'mobile',
         'phone',
         'email',
@@ -52,6 +54,23 @@ class Student extends Model
     public function profile(): HasOne
     {
         return $this->hasOne(StudentProfile::class);
+    }
+
+    /**
+     * پایهٔ تحصیلی فعلی (شماره 98).
+     *
+     * belongsTo و نه یک عدد خام: نام پایه قابل تغییر است و باید از همین رابطه
+     * خوانده شود تا «دهم» در فهرست و واجدیت ثبت‌نام یک چیز باشد.
+     */
+    public function gradeLevel(): BelongsTo
+    {
+        return $this->belongsTo(GradeLevel::class);
+    }
+
+    /** نام پایه برای نمایش، یا «—» وقتی دانش‌آموز هنوز پایه‌ای ندارد. */
+    public function gradeLevelLabel(): string
+    {
+        return $this->gradeLevel?->name ?? '—';
     }
 
     /**

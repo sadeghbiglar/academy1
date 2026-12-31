@@ -7,6 +7,7 @@ use App\Enums\WeekDay;
 use App\Models\ClassSession;
 use App\Models\Course;
 use App\Models\CourseEnrollment;
+use App\Models\GradeLevel;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Services\EnrollmentEligibility;
@@ -290,6 +291,87 @@ class EnrollmentEligibilityTest extends TestCase
         );
 
         $this->assertNotContains('grade_mismatch', $codes);
+    }
+
+    public function test_the_students_stored_grade_level_rejects_a_course_of_another_level(): void
+    {
+        $level = GradeLevel::create(['name' => 'دهم', 'code' => '10']);
+        $student = Student::factory()->create(['grade_level_id' => $level->id]);
+        $course = $this->course([], [
+            'grade_level_id' => GradeLevel::create(['name' => 'یازدهم', 'code' => '11'])->id,
+        ]);
+
+        $row = $this->service()->forStudent($student)->firstWhere('course.id', $course->id);
+
+        $this->assertContains('grade_mismatch', array_column($row['reasons'], 'code'));
+        $this->assertSame(
+            'این دوره برای پایهٔ دهم نیست.',
+            array_column($row['reasons'], 'message', 'code')['grade_mismatch'],
+        );
+    }
+
+    public function test_a_course_matching_the_students_level_is_allowed(): void
+    {
+        $level = GradeLevel::create(['name' => 'دهم', 'code' => '10']);
+        $student = Student::factory()->create(['grade_level_id' => $level->id]);
+        $course = $this->course([], ['grade_level_id' => $level->id]);
+
+        $row = $this->service()->forStudent($student)->firstWhere('course.id', $course->id);
+
+        $this->assertNotContains('grade_mismatch', array_column($row['reasons'], 'code'));
+    }
+
+    public function test_the_course_level_falls_back_to_the_subjects_level(): void
+    {
+        $tenth = GradeLevel::create(['name' => 'دهم', 'code' => '10']);
+        $student = Student::factory()->create(['grade_level_id' => $tenth->id]);
+
+        $viaSubject = $this->course([], [
+            'grade_level_id' => null,
+            'subject_id' => Subject::factory()->create(['grade_level_id' => $tenth->id])->id,
+        ]);
+        $otherSubject = $this->course([], [
+            'grade_level_id' => null,
+            'subject_id' => Subject::factory()->create([
+                'grade_level_id' => GradeLevel::create(['name' => 'یازدهم', 'code' => '11'])->id,
+            ])->id,
+        ]);
+
+        $this->assertNotContains('grade_mismatch', array_column(
+            $this->service()->forStudent($student)->firstWhere('course.id', $viaSubject->id)['reasons'],
+            'code',
+        ));
+        $this->assertContains('grade_mismatch', array_column(
+            $this->service()->forStudent($student)->firstWhere('course.id', $otherSubject->id)['reasons'],
+            'code',
+        ));
+    }
+
+    public function test_a_subject_with_only_the_legacy_integer_still_matches_by_code(): void
+    {
+        // legacy: subjects.grade_level عددی مثل ۱۰ است و grade_levels.code همان عدد را
+        // دارد؛ بدون این پل، همهٔ دوره‌های قدیمی برای همهٔ دانش‌آموزان رد می‌شدند
+        $level = GradeLevel::create(['name' => 'دهم', 'code' => '10']);
+        $student = Student::factory()->create(['grade_level_id' => $level->id]);
+        $course = $this->course([], [
+            'grade_level_id' => null,
+            'subject_id' => Subject::factory()->create(['grade_level' => 10, 'grade_level_id' => null])->id,
+        ]);
+
+        $this->assertNotContains('grade_mismatch', array_column(
+            $this->service()->forStudent($student)->firstWhere('course.id', $course->id)['reasons'],
+            'code',
+        ));
+    }
+
+    public function test_a_student_without_a_grade_level_is_never_rejected_for_grade(): void
+    {
+        $course = $this->course([], [
+            'grade_level_id' => GradeLevel::create(['name' => 'دهم', 'code' => '10'])->id,
+        ]);
+        $student = Student::factory()->create(['grade_level_id' => null]);
+
+        $this->assertNotContains('grade_mismatch', $this->codesFor($student, $course));
     }
 
     // ── خروجی ───────────────────────────────────────────────
